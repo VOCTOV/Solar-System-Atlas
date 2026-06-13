@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Atlas — 2112</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --bg: #0a0a0c;
+    --bg2: #0f0f14;
+    --bg3: #141420;
+    --border: rgba(255,255,255,0.07);
+    --border-bright: rgba(255,255,255,0.15);
+    --text: #c8c4b8;
+    --text-dim: #7a7670;
+    --text-bright: #e8e4da;
+    --accent: #c4933f;
+    --accent-dim: rgba(196,147,63,0.15);
+    --accent2: #4a7fa8;
+    --accent2-dim: rgba(74,127,168,0.12);
+    --danger: #a85050;
+    --danger-dim: rgba(168,80,80,0.12);
+    --green: #5a8a5a;
+    --green-dim: rgba(90,138,90,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.8;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .atlas-header {
+    padding: 4rem 2rem 2rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .atlas-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(196,147,63,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .atlas-header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .atlas-header .subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* NAV */
+  .planet-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 1.2rem 2rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .planet-nav a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    letter-spacing: 0.12em;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .planet-nav a:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
+
+  /* MAIN LAYOUT */
+  .atlas-body {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+
+  /* PLANET ENTRY */
+  .planet-entry {
+    padding: 4rem 0 3rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .planet-entry:last-child { border-bottom: none; }
+
+  .planet-masthead {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .planet-glyph {
+    font-size: 2.8rem;
+    line-height: 1;
+    flex-shrink: 0;
+    width: 56px;
+    text-align: center;
+  }
+  .planet-title-block { flex: 1; }
+  .planet-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--text-bright);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.2rem;
+  }
+  .planet-tagline {
+    font-style: italic;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    margin-bottom: 0.6rem;
+  }
+  .planet-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .meta-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    padding: 2px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .mt-gov { background: var(--accent2-dim); color: var(--accent2); border: 1px solid rgba(74,127,168,0.25); }
+  .mt-env { background: var(--green-dim); color: var(--green); border: 1px solid rgba(90,138,90,0.25); }
+  .mt-sys { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(196,147,63,0.25); }
+  .mt-pol { background: var(--danger-dim); color: var(--danger); border: 1px solid rgba(168,80,80,0.25); }
+
+  /* SECTION TABS */
+  .section-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .tab-btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 0.7rem 1rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* SECTION CONTENT */
+  .section-content { display: none; padding: 1.6rem 0 0; }
+  .section-content.active { display: block; }
+
+  .section-content p { margin-bottom: 1rem; color: var(--text); font-size: 0.97rem; }
+  .section-content p:last-child { margin-bottom: 0; }
+
+  /* SUBSECTIONS */
+  .subsection { margin-bottom: 2rem; }
+  .subsection:last-child { margin-bottom: 0; }
+  .subsection-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--accent-dim);
+  }
+  .subsection-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--text-bright);
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+  }
+
+  /* CHARACTER / FAMILY CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-top: 0.8rem; }
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1rem 1.1rem;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--border-bright); }
+  .card-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--text-bright);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.15rem;
+  }
+  .card-role {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.58rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .card-body { font-size: 0.82rem; color: var(--text-dim); line-height: 1.6; }
+
+  /* SHIP LIST */
+  .ship-entry { padding: 0.8rem 0; border-bottom: 1px solid var(--border); }
+  .ship-entry:last-child { border-bottom: none; }
+  .ship-name { font-family: 'Cinzel', serif; font-size: 0.88rem; color: var(--text-bright); margin-bottom: 0.1rem; }
+  .ship-class { font-family: 'Share Tech Mono', monospace; font-size: 0.58rem; color: var(--accent2); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.4rem; }
+  .ship-body { font-size: 0.83rem; color: var(--text-dim); line-height: 1.6; }
+
+  /* MOON BLOCKS */
+  .moon-block {
+    margin-top: 1rem;
+    padding: 0.9rem 1rem;
+    background: var(--bg3);
+    border-left: 2px solid var(--accent2);
+    border-radius: 0 3px 3px 0;
+  }
+  .moon-name { font-family: 'Cinzel', serif; font-size: 0.82rem; color: var(--accent2); margin-bottom: 0.3rem; }
+  .moon-body { font-size: 0.83rem; color: var(--text-dim); line-height: 1.6; }
+
+  /* SYSTEM NOTE */
+  .system-note {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.4rem;
+    border-radius: 0 3px 3px 0;
+  }
+  .system-note-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+  }
+  .system-note p { font-size: 0.85rem; color: var(--text-dim); margin: 0; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .atlas-body { padding: 0 1rem 4rem; }
+    .card-grid { grid-template-columns: 1fr; }
+    .planet-nav { padding: 0.8rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="atlas-header">
+  <h1>System Atlas</h1>
+  <div class="subtitle">Compiled Record — Year 2112 — Classified: General Distribution</div>
+</header>
+
+<nav class="planet-nav">
+  <a href="#gaia">Gaia</a>
+  <a href="#paulea">Paulea</a>
+  <a href="#ilia">Ilia</a>
+  <a href="#yareli">Yareli Prime</a>
+  <a href="#kether">Kether</a>
+  <a href="#constantine">Constantine-1</a>
+  <a href="#verne">Verne</a>
+  <a href="#horne">Horne</a>
+  <a href="#isopre">Isopre</a>
+  <a href="#gangen">Gangen</a>
+  <a href="#jericho">Jericho-7</a>
+  <a href="#xie">Xie</a>
+</nav>
+
+<div class="atlas-body">
+
+<!-- ============================================================ GAIA -->
+<div class="planet-entry" id="gaia">
+  <div class="planet-masthead">
+    <div class="planet-glyph">🌎</div>
+    <div class="planet-title-block">
+      <div class="planet-name">Gaia (Earth)</div>
+      <div class="planet-tagline">The seat of empire. The original cage.</div>
+      <div class="planet-meta">
+        <span class="meta-tag mt-gov">Unipolar — Māter Directorate</span>
+        <span class="meta-tag mt-env">Arcology megacities / analog ruins</span>
+        <span class="meta-tag mt-sys">Sol System — Origin World</span>
+        <span class="meta-tag mt-pol">Unipolar</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab-btn active" onclick="showTab(this,'gaia','system')">System</button>
+    <button class="tab-btn" onclick="showTab(this,'gaia','culture')">Culture</button>
+    <button class="tab-btn" onclick="showTab(this,'gaia','leadership')">Leadership</button>
+    <button class="tab-btn" onclick="showTab(this,'gaia','characters')">Characters</button>
+    <button class="tab-btn" onclick="showTab(this,'gaia','families')">Families</button>
+    <button class="tab-btn" onclick="showTab(this,'gaia','ships')">Ships & Travel</button>
+    <button class="tab-btn" onclick="showTab(this,'gaia','races')">Races</button>
+  </div>
+
+  <div id="gaia-system" class="section-content active">
+    <div class="system-note"><div class="system-note-label">Solar System</div><p>Sol System. Single star, eight classical bodies. Gaia is the third planet and the administrative and cultural center of all known human space. The Moon is the only other inhabited body in the system. Travel from Sol to any other system takes weeks at minimum, months more commonly. This makes Gaia's physical distance from the rest of the settled worlds a form of power in itself — the Directorate does not come to crises, crises come to it.</p></div>
+    <p>Earth in 2112 is not a ruined world. It is an over-managed one. The Māter Directorate achieved total administrative dominance roughly sixty years ago, absorbing the last independent regional governments through a combination of infrastructure dependency and patient economic pressure. No shots were fired in the final consolidation. The last holdouts simply found that their water systems, their transit grids, and their communication networks all ran on Directorate infrastructure, and that the cost of independence had quietly become higher than the cost of enrollment.</p>
+    <p>The arcologies are the physical expression of this logic taken to its conclusion. Vertical cities, sealed and self-sustaining, each housing between two and twelve million people. There are hundreds of them across every continent. They vary aesthetically — the Directorate allows regional identity in surface details — but structurally they are identical, because they were all built from the same approved templates, using the same contractors, running the same management systems. This was not an accident.</p>
+    <p>The Moon serves as the Directorate's experimental annex: a place to develop technologies that have not yet cleared the ethical frameworks the Directorate publicly maintains on Earth. Most residents are aware of this in a general sense and prefer not to know specifics. The Directorate does not discourage this preference.</p>
+    <div class="moon-block"><div class="moon-name">The Moon</div><div class="moon-body">Earth's moon houses the Directorate's advanced research division, colloquially called the Workshop by those who work there and never discussed by name in public communications. Behavioral conditioning systems, next-generation suppression technology, AI governance frameworks — all tested here before any domestic deployment. Staff receive exceptional compensation and comprehensive non-disclosure agreements that, legally speaking, extend past death.</div></div>
+  </div>
+
+  <div id="gaia-culture" class="section-content">
+    <div class="subsection">
+      <div class="subsection-label">Daily Life — Mid Tier</div>
+      <p>Mid-tier arcology residents live in comfort that most planets cannot match. Temperature is regulated. Food is produced in the lower agricultural decks and distributed on a predictable schedule. Entertainment is abundant and algorithmically tailored. Most people work in fields the Directorate's allocation systems assigned them based on aptitude testing conducted in childhood, and most find those fields acceptable. The word "content" appears frequently in Directorate internal satisfaction surveys. The word "fulfilled" appears less often.</p>
+    </div>
+    <div class="subsection">
+      <div class="subsection-label">The Analog Zones</div>
+      <p>Below the managed tiers, in collapsed districts and pre-Directorate ruins that the arcology construction bypassed, the Analog zones are a genuine other world. No ID chip infrastructure. No allocation systems. No temperature regulation. People survive through informal networks of trade, labor, and loyalty that the Directorate's systems would not recognize as an economy. Crime is the wrong word for most of what happens in the zones — it implies a law being broken, and the Directorate's law barely reaches down this far. What exists instead is a set of customs that have developed organically over generations: codes about territory, about fair dealing, about what you do to people who break them.</p>
+      <p>Zone culture prizes self-sufficiency and distrusts comfort. Children learn practical skills early. Violence is normalized as a problem-solving tool in a way that mid-tier residents find disturbing and zone residents find honest. The food is bad, the air quality is worse, and most people who live there are not interested in leaving.</p>
+    </div>
+    <div class="subsection">
+      <div class="subsection-label">Customs</div>
+      <p>Mid-tier Gaians mark identity through customization within constraints — clothing, neural overlay cosmetics, and apartment configuration are the primary expressions of individuality in a world where most other variables are fixed. Status is communicated through access tier, which is visible in the quality of your ID chip's transit permissions. Upper-tier residents do not discuss this directly; it is considered gauche to acknowledge the system that everyone is operating within. Zone residents find this hilarious.</p>
+    </div>
+  </div>
+
+  <div id="gaia-leadership" class="section-content">
+    <div class="subsection">
+      <div class="subsection-label">The Māter Directorate</div>
+      <p>The Directorate is governed by the Conclave, a body of eleven Directors who hold lifetime appointments and select their own successors from a pool of pre-approved candidates. The current Chair of the Conclave is Director-Principal <strong>Auren Vasht</strong>, who has held the position for nineteen years and is notable for being the architect of the current off-world transit restriction policy — the framework that makes interplanetary travel expensive enough to be effectively restricted to the wealthy and the military. Vasht does not appear in public frequently. When they do, it is deliberate and choreographed.</p>
+      <p>Below the Conclave, the Directorate operates through a deep administrative bureaucracy that functions with genuine competence. The system works because the people running the day-to-day infrastructure are good at their jobs and insulated from political pressure. The corruption that exists happens at the Conclave level and above, where it is largely invisible to the people affected by it.</p>
+    </div>
+  </div>
+
+  <div id="gaia-characters" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">Auren Vasht</div><div class="card-role">Director-Principal, Māter Directorate</div><div class="card-body">Nineteen years in the chair. Architect of the transit restriction framework. Publicly warm, privately precise. Has not been photographed in an uncontrolled environment in over a decade. Age: 67.</div></div>
+      <div class="card"><div class="card-name">Sela Dorn</div><div class="card-role">Director of External Affairs</div><div class="card-body">Manages the Directorate's formal relationships with off-world governments. Widely suspected of running a separate and much less formal network of contacts. Speaks four languages and does not advertise which ones.</div></div>
+      <div class="card"><div class="card-name">Korath Nine</div><div class="card-role">Zone Broker — Analog District 7</div><div class="card-body">Not a Directorate figure. Runs the largest trade network in the southern analog zones. Has been arrested three times and released each time without charges. Nobody asks why.</div></div>
+      <div class="card"><div class="card-name">Inara Vessel</div><div class="card-role">Moon Station Chief — The Workshop</div><div class="card-body">Runs the Directorate's lunar research division with a level of autonomy that makes some Conclave members uncomfortable. Has refused two reassignments. The Conclave has not yet decided what to do about that.</div></div>
+    </div>
+  </div>
+
+  <div id="gaia-families" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">House Vasht</div><div class="card-role">Political Dynasty — Conclave Tier</div><div class="card-body">Four generations in Directorate administration. The current Director-Principal is the family's highest placement. Known for producing competent bureaucrats and ruthless succession planners. Do not discuss the third generation.</div></div>
+      <div class="card"><div class="card-name">The Dorn Compact</div><div class="card-role">Political Dynasty — External Affairs</div><div class="card-body">Not a single family but a network of intermarried administrative families who have collectively held the External Affairs directorate for forty years. Function more like a firm than a bloodline.</div></div>
+      <div class="card"><div class="card-name">The Enrollment Houses</div><div class="card-role">Upper-Tier Aristocracy</div><div class="card-body">A loose designation for the dozen or so families wealthy enough to hold Tier-One arcology access across multiple cities. Old money, pre-Directorate in origin. They support the system because the system was built to accommodate them.</div></div>
+      <div class="card"><div class="card-name">The Null Registry</div><div class="card-role">Zone Power Structure</div><div class="card-body">Not a family. A network of zone brokers and community authorities who maintain the unofficial governance of the analog zones. The Directorate treats them as a criminal organization. Zone residents treat them as local government. Both are correct.</div></div>
+    </div>
+  </div>
+
+  <div id="gaia-ships" class="section-content">
+    <div class="subsection">
+      <div class="subsection-label">Interplanetary Travel Context</div>
+      <p>Travel from Gaia to any other settled system takes between three weeks and four months depending on destination and drive class. The cost of a civilian passage on a licensed carrier starts at a figure that represents several years of mid-tier income. This is not accidental — the transit restriction framework that Director-Principal Vasht implemented two decades ago restructured the licensing and fuel-levy systems specifically to price out casual interplanetary movement. The stated reason was safety and resource management. The actual effect is that the Directorate controls who leaves and who returns.</p>
+    </div>
+    <div class="ship-entry"><div class="ship-name">Meridian-Class Carrier</div><div class="ship-class">Directorate Transit Vessel — Civilian Licensed</div><div class="ship-body">The standard interplanetary passenger vessel operating under Directorate license. Comfortable, reliable, slow. Carries between 200 and 800 passengers depending on configuration. The onboard experience is designed to feel like a mobile arcology — which is either reassuring or claustrophobic depending on who you ask. Journey time to Paulea-Gangen cluster: 6–8 weeks.</div></div>
+    <div class="ship-entry"><div class="ship-name">Lancer-IV</div><div class="ship-class">Directorate Military Courier</div><div class="ship-body">Fast, armed, and not available to civilians. Carries Directorate personnel, classified cargo, and occasionally off-the-books passengers with the right connections. Travel time roughly 40% faster than civilian carriers. The Directorate deploys these from a hardened orbital facility above The Moon.</div></div>
+    <div class="ship-entry"><div class="ship-name">Ghostline Runners</div><div class="ship-class">Unlicensed Smuggler Vessels — Various</div><div class="ship-body">No standard design. Built or modified by operators who know how to keep a drive signature below Directorate scan threshold. The route between Gaia's analog zones and Yorin (Paulea's moon) is one of the most active unlicensed corridors in the system. Dangerous. Popular. Difficult to stop entirely because the people running them grew up in environments where dangerous and popular always beat difficult.</div></div>
+  </div>
+
+  <div id="gaia-races" class="section-content">
+    <div class="subsection">
+      <div class="subsection-label">Humans</div>
+      <p>Humanity is the most adaptable and politically dominant species in the known system. They originated on Gaia and spread outward not through any particular biological advantage, but through sheer institutional persistence, building empires, corporations, and coalitions wherever they landed. Humans run the Māter Directorate, founded Vektis Corporate Authority, and make up the majority population on most colonized worlds. Their greatest strength and greatest flaw are the same thing: they normalize whatever system they're born into and optimize within it while changing the environment to suit them over time.</p>
+    </div>
+    <div class="subsection">
+      <div class="subsection-label">Star Scions — Human Variant</div>
+      <p>Star Scions are humans who carry a genetic marker that only activates in deep space environments. Long-haul pilots, generation ship descendants, and void station natives who have spent enough of their lives off-world that something in their biology responded. They don't look that much different — a slight glow in the eyes. But they function differently when Gaia's grass isn't beneath their feet. Some Directorate researchers believe the marker was engineered. No one in the Directorate is confirming that.</p>
+    </div>
+    <div class="subsection">
+      <div class="subsection-label">Keth</div>
+      <p>The Keth are the oldest spacefaring humanoid species in the system, or at least the ones with the most continuous records of being spacefaring. Their origins are contested. They claim both Kether and Gaia. The Directorate's historians note their earliest settlements predate the Directorate's founding documents by an uncomfortable margin. The Keth's own archivists have a third version they don't share with outsiders. What isn't contested is their communication advantage: something in Keth neurology processes social and linguistic information faster and with greater retention than most other species. They pick up languages quickly, read rooms accurately, and have a cultural tradition of oratory that treats persuasion as a craft discipline rather than a talent. In the modern system this makes them exceptional diplomats, information brokers, and political operators — and deeply vulnerable to being used as such by powers larger than themselves.</p>
+      <p><strong>Known by:</strong> Smoothtongues, Loremasters, Silvers, Speakers</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ PAULEA -->
+<div class="planet-entry" id="paulea">
+  <div class="planet-masthead">
+    <div class="planet-glyph">🪐</div>
+    <div class="planet-title-block">
+      <div class="planet-name">Paulea</div>
+      <div class="planet-tagline">Nobody survives here by accident.</div>
+      <div class="planet-meta">
+        <span class="meta-tag mt-gov">Unipolar — Vektis Corporate Authority</span>
+        <span class="meta-tag mt-env">Sub-ice tunnel cities / geothermal hab-blocks</span>
+        <span class="meta-tag mt-sys">Vektis Cluster — Shared with Gangen</span>
+        <span class="meta-tag mt-pol">Unipolar</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab-btn active" onclick="showTab(this,'paulea','system')">System</button>
+    <button class="tab-btn" onclick="showTab(this,'paulea','culture')">Culture</button>
+    <button class="tab-btn" onclick="showTab(this,'paulea','leadership')">Leadership</button>
+    <button class="tab-btn" onclick="showTab(this,'paulea','characters')">Characters</button>
+    <button class="tab-btn" onclick="showTab(this,'paulea','families')">Families</button>
+    <button class="tab-btn" onclick="showTab(this,'paulea','ships')">Ships & Travel</button>
+    <button class="tab-btn" onclick="showTab(this,'paulea','races')">Races</button>
+  </div>
+
+  <div id="paulea-system" class="section-content active">
+    <div class="system-note"><div class="system-note-label">Solar System — Vektis Cluster</div><p>Paulea and Gangen share a binary-adjacent system — two planets in relatively close orbital proximity around a dim K-type star, Vektis Prime. The proximity is commercially significant: the transit time between the two planets is the shortest inter-world journey in known space at roughly four to seven days depending on orbital alignment. This has made the cluster's internal economy unusually integrated. Paulea produces raw material and labor. Gangen consumes both. Vektis Corporate Authority and Gangen's Seven Architectures have been arguing about the terms of that relationship for eighty years. The argument has not yet turned into open conflict, though it has come close twice.</p></div>
+    <p>Paulea is a company planet. Vektis Corporate Authority owns the land, the air recyclers, the water, and, through contract law, most of the people on it. The system was designed by the company's founders as a solution to the problem of colonizing an inhospitable world — if you make life itself a corporate service, you guarantee demand. What they did not design, or did not publish designs for, was an exit mechanism. Enrollment is easy. Leaving is complicated by the fact that your accumulated debt, shelter costs, and equipment offsets are billed against departure and travel is priced in ways that make it inaccessible to most workers who haven't spent decades banking surplus credits.</p>
+    <p>The three moons — Yorin, B-776, and the newly formalized Silt Station — orbit in a tight cluster. Yorin is the most economically active; B-776 officially doesn't exist on Vektis charts.</p>
+    <div class="moon-block"><div class="moon-name">Yorin</div><div class="moon-body">Paulea's primary moon and the system's pressure valve. Everything Vektis suppresses on the surface finds expression on Yorin — unlicensed trade, identity services, contract evasion networks, and a black market for Paulean goods that shouldn't leave the planet. Vektis tolerates it because enforcement would cost more than the revenue loss, and because Yorin's informal economy quietly absorbs the workers who would otherwise become a domestic problem.</div></div>
+    <div class="moon-block"><div class="moon-name">B-776</div><div class="moon-body">Not on any Vektis public chart. Personnel assigned there go dark. Signals that return are fragmented. Whatever Vektis is running on B-776 isn't about output metrics. The workers who ask about it stop asking. The ones who get assigned there don't discuss what they did when they come back — if they come back.</div></div>
+  </div>
+
+  <div id="paulea-culture" class="section-content">
+    <div class="subsection">
+      <div class="subsection-label">The Quota Culture</div>
+      <p>Time on Paulea is measured in cycles, not days. A cycle is the length of a productivity rotation — typically thirty-two hours of active shift followed by eight hours of mandated rest. Residents who have survived many cycles don't celebrate birthdays; they celebrate cycle-anniversaries. Veteran workers who have completed five full contract renewals are called Ironbacks, and the title carries genuine social weight that no amount of raw credit can substitute for. An Ironback's word in a dispute is worth more than a contract notarization.</p>
+      <p>Dark humor is not just cultural practice; it is a survival mechanism. The joke form native to Paulea involves making the worst-case scenario into the punchline and then laughing at it before it can scare you. Offworlders find this either admirably stoic or deeply disturbing. Pauleans find this reaction amusing.</p>
+    </div>
+    <div class="subsection">
+      <div class="subsection-label">The Underground Economy</div>
+      <p>In the deepest hab-blocks, far enough from monitoring infrastructure that signal degradation makes surveillance unreliable, a second economy runs. Favors, forged renewal papers, ration supplements, identity reassignment services. The people running these networks are not rebels in any ideological sense — they are entrepreneurs operating in the only market the corporate system doesn't fully control. Vektis is aware this exists. The calculation is that eliminating it would cost more social stability than it would recover in compliance.</p>
+    </div>
+    <div class="subsection">
+      <div class="subsection-label">Customs</div>
+      <p>Physical contact as greeting is rare — the hardsuit culture means most people spend large portions of their lives with physical barriers between them. Instead, Pauleans have developed an elaborate system of short vocal acknowledgments and hand signals that originated in environments where speech was difficult or monitored. Outsiders trying to learn Paulean customs usually learn the words and miss the hands entirely, which marks them immediately.</p>
+    </div>
+  </div>
+
+  <div id="paulea-leadership" class="section-content">
+    <div class="subsection">
+      <div class="subsection-label">Vektis Corporate Authority</div>
+      <p>Vektis is governed by its Board of Executive Directors, a nine-seat body that functions as both corporate leadership and planetary government. The current Chief Executive Officer is <strong>Maren Voss-Kiralt</strong>, third-generation Vektis — her grandmother was one of the original colonization architects. She is known for the Efficiency Doctrine, a set of administrative reforms that increased productivity output by 18% over seven years and quietly eliminated the three most robust underground economy networks. A fourth network has since grown to replace them. She is aware of this.</p>
+      <p>Below the Board, Vektis operates through a hierarchy of Operations Directors, Sector Managers, and Floor Supervisors that mirrors a standard corporate org chart with the notable addition that each level has formal security enforcement powers over the one below it. The system was designed for efficiency and produces, as a side effect, a kind of low-grade institutional terror that most workers have stopped consciously noticing.</p>
+    </div>
+  </div>
+
+  <div id="paulea-characters" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">Maren Voss-Kiralt</div><div class="card-role">CEO, Vektis Corporate Authority</div><div class="card-body">Third-generation Vektis. Architect of the Efficiency Doctrine. Spends most of her time on Yorin or in transit to Gangen negotiations. Has not been to Paulea's surface hab-blocks in six years. Considers this irrelevant to her job performance.</div></div>
+      <div class="card"><div class="card-name">Drev Osk</div><div class="card-role">Ironback — Unofficial Zone Elder, Hab-Block 7-Deep</div><div class="card-body">Eleven cycle-renewals. Knows more about the hab-block's actual infrastructure than the engineers Vektis sends to maintain it. Runs dispute resolution in the deep blocks without any official standing. Vektis has offered him a supervisor position twice. He has declined twice.</div></div>
+      <div class="card"><div class="card-name">Sura Wend</div><div class="card-role">Identity Broker — Yorin</div><div class="card-body">Operates the most reliable contract-exit service on Yorin. Technically runs a shipping documentation firm. Has helped over two thousand workers become people Vektis can no longer find. Has not personally left Yorin in eight years because leaving would require using the transit systems she knows Vektis monitors for her specifically.</div></div>
+      <div class="card"><div class="card-name">Director Hylen Kast</div><div class="card-role">B-776 Operations Director</div><div class="card-body">The name on the B-776 assignment logs. Technically reports to the Board. In practice, the Board's inquiries about B-776 operations are answered with a standardized summary that was written four years ago and has not changed. No Board member has pushed this.</div></div>
+    </div>
+  </div>
+
+  <div id="paulea-families" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">The Voss-Kiralt Line</div><div class="card-role">Corporate Dynasty — Founding Family</div><div class="card-body">Three generations of Vektis executives. The family name is synonymous with company leadership to the point that "a Voss decision" has become shorthand for any top-down directive that doesn't require explanation. Whether this is earned authority or brand capture depends on who you ask.</div></div>
+      <div class="card"><div class="card-name">House Kast</div><div class="card-role">Corporate Dynasty — Operations Sector</div><div class="card-body">The Kast family has held Operations Director positions in at least three Vektis sectors for forty years. They are not founders, but they are deeply embedded. The Voss-Kiralt line tolerates them because removing them would require dismantling infrastructure the Kasts built and only the Kasts fully understand.</div></div>
+      <div class="card"><div class="card-name">The Wend Network</div><div class="card-role">Underground Family Structure — Yorin</div><div class="card-body">Not a family by blood but by function. The Wend network is a loose affiliation of identity and logistics operators on Yorin that traces back to a single extended family who left Paulea three generations ago and have been making it easier for others to follow ever since.</div></div>
+    </div>
+  </div>
+
+  <div id="paulea-ships" class="section-content">
+    <div class="subsection"><div class="subsection-label">Transit Context</div><p>Paulea to Gangen is the single shortest inter-world journey in the settled system: four to seven days in the Vektis Cluster. This makes it the only interplanetary route that mid-income workers can occasionally afford, which has produced a persistent grey-market passenger industry of converted cargo haulers that offer unofficial transit at prices Vektis's licensed carriers don't match. Vektis prosecutes these operators when it catches them and doesn't catch most of them.</p></div>
+    <div class="ship-entry"><div class="ship-name">Vektis Bulk Hauler — Class III</div><div class="ship-class">Corporate Freight — Intra-Cluster</div><div class="ship-body">The workhorse of the Vektis cluster. Carries raw materials from Paulea's extraction operations to Gangen's manufacturing tiers. No passenger amenities. Workers who need to travel and can't afford licensed passage sometimes pay hauler crews for unofficial berths in the cargo sections. This is illegal, common, and cold.</div></div>
+    <div class="ship-entry"><div class="ship-name">Slate-Runner</div><div class="ship-class">Converted Hauler — Unlicensed Passenger</div><div class="ship-body">No single design; the name is Paulean slang for any converted cargo vessel running unofficial passengers. Typically faster than they look, almost always armed at minimum for piracy deterrence, and operated by crews with a practical interest in not being inspected.</div></div>
+  </div>
+
+  <div id="paulea-races" class="section-content">
+    <div class="subsection">
+      <div class="subsection-label">Cyborgs</div>
+      <p>Cyborgs aren't a species per se, they're a category. Humans and other species who crossed a threshold of modification that made the original classification meaningless. The line is disputed. Some say it's when organic brain tissue drops below fifty percent. Some say it's when you stop dreaming. Cyborgs themselves rarely agree on where the line is, because most of them crossed it gradually, one replacement at a time, and didn't notice the moment it happened. They are common everywhere infrastructure is expensive and labor is cheap, because a body that doesn't require food, sleep, or medical leave is a body the system is very interested in producing. Vektis Corporate Authority has been known to offer debt forgiveness in exchange for modification packages. The paperwork buries what the packages actually include.</p>
+      <p><strong>Known by:</strong> Clankers, Rustbuckets, Wirebacks</p>
+    </div>
+    <div class="subsection">
+      <div class="subsection-label">Androids — Cyborg Variant</div>
+      <p>Androids are the terminus point — no original biological material remaining, or so little it's vestigial. Some were built from scratch. Others arrived here through attrition, replacing parts until there was nothing left to replace. The question of "whether they are the same person they started" is one most Androids have stopped answering, not because it doesn't matter, but because the answer is never satisfying. Androids manufacture their own identity, or they don't have one. Most choose to.</p>
+      <p><strong>Known by:</strong> Clankers, Rustbuckets, Wirebacks</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ ILIA -->
+<div class="planet-entry" id="ilia">
+  <div class="planet-masthead">
+    <div class="planet-glyph">🪐</div>
+    <div class="planet-title-block">
+      <div class="planet-name">Ilia</div>
+      <div class="planet-tagline">Power belongs to whoever controls the fire.</div>
+      <div class="planet-meta">
+        <span class="meta-tag mt-gov">Multipolar — Rotating Faction Alliances</span>
+        <span class="meta-tag mt-env">Mag-lev platforms over active magma flows</span>
+        <span class="meta-tag mt-sys">Ilex System — Single inhabited world</span>
+        <span class="meta-tag mt-pol">Multipolar</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab-btn active" onclick="showTab(this,'ilia','system')">System</button>
+    <button class="tab-btn" onclick="showTab(this,'ilia','culture')">Culture</button>
+    <button class="tab-btn" onclick="showTab(this,'ilia','leadership')">Leadership</button>
+    <button class="tab-btn" onclick="showTab(this,'ilia','characters')">Characters</button>
+    <button class="tab-btn" onclick="showTab(this,'ilia','families')">Families</button>
+    <button class="tab-btn" onclick="showTab(this,'ilia','ships')">Ships & Travel</button>
+    <button class="tab-btn" onclick="showTab(this,'ilia','races')">Races</button>
+  </div>
+
+  <div id="ilia-system" class="section-content active">
+    <div class="system-note"><div class="system-note-label">Solar System — Ilex System</div><p>Ilia orbits a young, energetic G-type star called Ilex — geologically, Ilia's volcanic activity is partially driven by tidal forces from two large gas giants sharing the system. There are no other inhabited worlds in the Ilex system; the gas giants' moons are too unstable and too expensive to colonize relative to the value of what's there. Ilia is the system's only economic asset, which means every faction on the planet knows that the system's outside value to the rest of settled space is entirely contingent on Ilia remaining functional. This is a genuine constraint on how destructive the faction wars can get.</p></div>
+    <p>Ilia has no stable surface in the conventional sense. The magma flows reshape the terrain on timescales ranging from decades to minutes depending on location, and the cities built on electromagnetic platforms above them are constantly being recalibrated against the changing geography below. The engineering required to maintain a platform city is enormous, continuous, and never quite finished.</p>
+    <p>The factions controlling those engineering resources hold real power. Not because they say so, but because if they stop working, cities fall. This has created a political structure in which engineering expertise is as militarily significant as weapons, and in which the people who maintain the infrastructure are treated with a deference that is part professional respect and part hostage negotiation.</p>
+  </div>
+
+  <div id="ilia-culture" class="section-content">
+    <div class="subsection"><div class="subsection-label">Proving Culture</div><p>Ilian culture has no patience for credentials that don't translate into demonstrable capability. A person's family name carries weight only as a proxy for what that family has historically been able to do. When a new generation steps up, the weight transfers only if they prove it. The Ilian phrase for an inherited title holder who hasn't proven themselves roughly translates as "warm chair" — someone keeping a seat warm for whoever earns it next.</p></div>
+    <div class="subsection"><div class="subsection-label">Impermanence</div><p>Art on Ilia is temporary by convention and often by design. Sculptures cast in materials that will eventually dissolve in ambient heat. Performance work staged in environments where the light shifts as the magma below changes. Architecture celebrated for how long it lasted rather than how long it will. The underlying philosophy is not nihilism — it is an insistence that value doesn't require permanence, that something mattering and something lasting are separate questions.</p></div>
+    <div class="subsection"><div class="subsection-label">Customs</div><p>Meeting customs on Ilia involve what outsiders describe as an aggressive directness that can read as hostility until you understand the baseline. Ilians establish what you can do and what you want in the first few minutes of any interaction; the pleasantries that precede business on other planets are understood here as information-concealment. Getting to the point is polite. The Ilian phrase for small talk roughly translates as "the fog before the question."</p></div>
+  </div>
+
+  <div id="ilia-leadership" class="section-content">
+    <div class="subsection"><div class="subsection-label">The Forge Council</div><p>Ilia's governing body — to the extent that anything governs Ilia — is the Forge Council, a rotating assembly of faction representatives whose composition changes every three years or whenever a faction's power base shifts significantly enough to trigger renegotiation. The Council has no permanent chair; instead, the faction controlling the most critical infrastructure at any given time holds the rotating Anchor position, which carries agenda-setting power. The Anchor changes hands on average every fourteen months. The current Anchor is <strong>Varta Senne</strong> of the Redline Syndicate, who has held it for an unusually stable twenty-two months by virtue of her faction's control of four of the seven major geothermal relay nodes.</p></div>
+  </div>
+
+  <div id="ilia-characters" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">Varta Senne</div><div class="card-role">Anchor — Forge Council / Redline Syndicate</div><div class="card-body">Held the Anchor seat for twenty-two months. Engineer before she was a faction leader. Still works the relay nodes herself when something requires it, which her security detail finds alarming and her subordinates find motivating.</div></div>
+      <div class="card"><div class="card-name">Corren Hask</div><div class="card-role">Platform Engineer — Contested Zone</div><div class="card-body">The most requested independent engineer on Ilia. Works for whoever is paying, which means he has had security escorts from four different factions in the same month. Has survived three attempts on his life that were almost certainly faction-sponsored and has not changed his pricing.</div></div>
+      <div class="card"><div class="card-name">The Mouth</div><div class="card-role">Information Broker — Platform City Emberlode</div><div class="card-body">No public name. Operates out of the largest commercial platform city. Knows which factions are actually talking to each other and which alliances are about to dissolve before either party has formally acknowledged it. Charges accordingly.</div></div>
+    </div>
+  </div>
+
+  <div id="ilia-families" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">The Senne Line</div><div class="card-role">Warlord Dynasty — Redline Syndicate</div><div class="card-body">Three generations of engineers who built the Redline Syndicate from a maintenance cooperative into a faction with genuine political power. The family philosophy: control the infrastructure and you control the argument. Has worked so far.</div></div>
+      <div class="card"><div class="card-name">House Drevak</div><div class="card-role">Old Faction Dynasty</div><div class="card-body">One of the oldest surviving faction families on Ilia. Lost the Anchor seat twelve years ago and has been building toward reclaiming it since. Known for playing long games and for marriages that are explicitly strategic, which they document openly and find nothing uncomfortable about.</div></div>
+      <div class="card"><div class="card-name">The Ashcraft Collective</div><div class="card-role">Engineering Guild Dynasty</div><div class="card-body">Less a family than a guild with hereditary leadership. The Ashcrafts have maintained platform anchor systems across five platform cities for sixty years without factional alignment, which makes them the closest thing to a neutral party Ilia has and gives them a negotiating leverage they use without apology.</div></div>
+    </div>
+  </div>
+
+  <div id="ilia-ships" class="section-content">
+    <div class="ship-entry"><div class="ship-name">Platform Skiff</div><div class="ship-class">Intra-Planetary Short Hop</div><div class="ship-body">The primary transport between platform cities on Ilia. Shielded against heat and particulate matter, capable of sustained low-altitude flight across magma terrain. Not designed for orbit; getting off Ilia requires the dedicated launch platforms that the factions guard carefully.</div></div>
+    <div class="ship-entry"><div class="ship-name">Forge-Runner</div><div class="ship-class">Ilian Export Freighter</div><div class="ship-body">Built for the heat and electromagnetic interference of Ilia's environment, which makes it unusually robust in other hostile conditions. Ilian-built ships have a reputation for durability that travels across the system. The factions sell them at premium prices and do not share manufacturing details.</div></div>
+  </div>
+
+  <div id="ilia-races" class="section-content">
+    <div class="subsection">
+      <div class="subsection-label">Furies</div>
+      <p>The Furies trace their lineage to populations that settled Ilia in its earliest colonial period — people who needed to survive an environment actively trying to kill them through geological violence, and chose biological adaptation over technology as their primary solution. Over generations, thermal tolerance became something deeper. The scales that developed for heat management turned out to be loaded with a mild paralytic compound, a metabolic byproduct of handling extreme temperature intake. Furies run warm; their resting body temperature is high enough to be noticeable on contact. They are found across the system now, having spread with Ilian trade networks, but they carry the planet's temperament with them: direct, unsentimental, and deeply uninterested in being told something is impossible because it hasn't been done before.</p>
+      <p><strong>Known by:</strong> Branded Ones, Wyrms</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ YARELI -->
+<div class="planet-entry" id="yareli">
+  <div class="planet-masthead">
+    <div class="planet-glyph">🪐</div>
+    <div class="planet-title-block">
+      <div class="planet-name">Yareli Prime</div>
+      <div class="planet-tagline">Two civilizations, one ocean, no easy resolution.</div>
+      <div class="planet-meta">
+        <span class="meta-tag mt-gov">Bipolar — Aethon Ascendancy / Deep Sovereignty</span>
+        <span class="meta-tag mt-env">Sky platforms / deep-ocean biocities</span>
+        <span class="meta-tag mt-sys">Yareli System — Single inhabited world</span>
+        <span class="meta-tag mt-pol">Bipolar</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab-btn active" onclick="showTab(this,'yareli','system')">System</button>
+    <button class="tab-btn" onclick="showTab(this,'yareli','culture')">Culture</button>
+    <button class="tab-btn" onclick="showTab(this,'yareli','leadership')">Leadership</button>
+    <button class="tab-btn" onclick="showTab(this,'yareli','characters')">Characters</button>
+    <button class="tab-btn" onclick="showTab(this,'yareli','families')">Families</button>
+    <button class="tab-btn" onclick="showTab(this,'yareli','ships')">Ships & Travel</button>
+    <button class="tab-btn" onclick="showTab(this,'yareli','races')">Races</button>
+  </div>
+
+  <div id="yareli-system" class="section-content active">
+    <div class="system-note"><div class="system-note-label">Solar System — Yareli System</div><p>Yareli Prime orbits a stable M-type star in a system with three other planets, none of which are habitable or economically valuable enough to have been colonized. The system's only moon was stripped for construction materials during Yareli's early settlement period and is now an irregular debris field that the Ascendancy uses for material salvage and the Sovereignty considers a minor embarrassment. Yareli's isolation — both factions have to leave the same system to reach anywhere — is part of what keeps their cold war from escalating. Neither can afford to look weak off-world.</p></div>
+    <p>Yareli Prime has no land. The entire surface is ocean, broken by storm systems powerful enough to destroy unshielded structures. The Aethon Ascendancy solved this by going up — their cities are permanent atmospheric platforms, essentially continent-scale airships that drift in controlled patterns and relocate seasonally. The Deep Sovereignty went the other direction, growing biological cities into the ocean floor over generations.</p>
+    <p>The economic cold war between them is driven by genuine mutual dependency. The Ascendancy's lift systems require rare compounds found only in deep-ocean geological formations. The Sovereignty's biological architecture requires atmospheric processing that only the Ascendancy's platform systems can provide at scale. This dependency has kept both sides alive and both sides furious for over a century.</p>
+  </div>
+
+  <div id="yareli-culture" class="section-content">
+    <div class="subsection"><div class="subsection-label">Aethon Ascendancy Culture</div><p>Ascendancy culture is built around motion. Permanence is not valued; adaptability is. Cities are decorated with records of their drift routes rather than histories of founders. Names are often earned rather than given at birth — an Ascendancy custom involves a coming-of-age period where a young person takes a name based on something they accomplished, which offworlders find either poetic or administratively confusing. The Ascendancy finds the offworld reaction amusing.</p></div>
+    <div class="subsection"><div class="subsection-label">Deep Sovereignty Culture</div><p>Sovereignty culture prizes restraint and depth — not metaphorically; the word for "wise" in the primary Sovereignty language is etymologically connected to the word for deep water. Communication is measured. Silence during a conversation is not awkward; it indicates that the previous statement is being given appropriate consideration. The Sovereignty's art form of highest prestige involves light and pressure manipulated simultaneously in ways that can only be experienced underwater, which limits its audience by design and they consider this correct.</p></div>
+    <div class="subsection"><div class="subsection-label">Cross-Faction Relations</div><p>Cultural contact between the two is limited and usually transactional. Mixed-faction individuals exist but face social friction in both communities. The neutral exchange platforms — physical meeting points between Ascendancy platforms and Sovereignty surface interfaces — have developed their own informal mixed culture that neither faction fully controls and both factions officially disapprove of.</p></div>
+  </div>
+
+  <div id="yareli-leadership" class="section-content">
+    <div class="subsection"><div class="subsection-label">Aethon Ascendancy</div><p>Led by the Drift Council, a rotating body of Platform Governors whose influence is weighted by the size and economic output of their respective platform-cities. The current First Governor is <strong>Pellan Vo</strong>, who has held the position for six years by maintaining a coalition of mid-sized platform governors against the three largest platforms' traditional dominance. Known for the transit blockade that cut Sovereignty import access for fourteen months four years ago — the most aggressive Ascendancy action in a generation.</p></div>
+    <div class="subsection"><div class="subsection-label">Deep Sovereignty</div><p>Governed by the Depth Assembly, a consensus body that operates on a longer deliberative timeline than any other government in the settled system — major policy decisions take months of formal discussion before ratification. The current Assembly Speaker is <strong>Rael Isund</strong>, whose family has held the Speakership for three generations. Isund is the first in that line to advocate for more aggressive counter-measures against Ascendancy blockades rather than the traditional policy of patient economic leverage.</p></div>
+  </div>
+
+  <div id="yareli-characters" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">Pellan Vo</div><div class="card-role">First Governor — Aethon Ascendancy</div><div class="card-body">Architect of the fourteen-month blockade. Politically skilled, personally cold. Maintains power through coalition management rather than direct authority, which makes him difficult to remove and difficult to predict.</div></div>
+      <div class="card"><div class="card-name">Rael Isund</div><div class="card-role">Assembly Speaker — Deep Sovereignty</div><div class="card-body">Third generation of a Speakership family. The first to push for active counter-measures rather than patience. This is either adaptive leadership or a sign that the Sovereignty's traditional strategy is finally failing, depending on who you ask.</div></div>
+      <div class="card"><div class="card-name">Calla Drift</div><div class="card-role">Exchange Platform Broker — Neutral Zone</div><div class="card-body">Earned name. Operates the largest of the neutral exchange points where Ascendancy and Sovereignty conduct direct trade. Technically works for neither faction. Practically works for whoever is making the exchange happen that day. Has information on both sides that neither side knows she has.</div></div>
+    </div>
+  </div>
+
+  <div id="yareli-families" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">House Vo</div><div class="card-role">Political Dynasty — Ascendancy Drift Council</div><div class="card-body">New money by Ascendancy standards — only two generations in platform governance — but Pellan Vo's blockade success has secured the family's position for at least another generation barring catastrophe.</div></div>
+      <div class="card"><div class="card-name">The Isund Line</div><div class="card-role">Political Dynasty — Sovereignty Assembly</div><div class="card-body">Three generations of Assembly Speakers, which is genuinely remarkable in a consensus governance system. The family is suspected of having formalized more informal Assembly relationships than any other Speaker line, which is how they keep winning the position.</div></div>
+      <div class="card"><div class="card-name">The Tidekeepers</div><div class="card-role">Old Sovereignty Caste</div><div class="card-body">Not a single family — a caste of biologists and architects who have maintained the Sovereignty's biological cities for generations. The knowledge of how the living cities work is hereditary and the Tidekeepers protect it as such. The Assembly governs the Sovereignty. The Tidekeepers keep it alive.</div></div>
+    </div>
+  </div>
+
+  <div id="yareli-ships" class="section-content">
+    <div class="ship-entry"><div class="ship-name">Ascendancy Skyraft</div><div class="ship-class">Inter-Platform Transit — Aethon</div><div class="ship-body">Fast atmospheric craft designed for the weather systems around Yareli's platforms. Built for speed between platforms rather than endurance. Cannot operate in vacuum without substantial modification; the Ascendancy's off-world travel uses purpose-built orbital launchers docked to the largest platforms.</div></div>
+    <div class="ship-entry"><div class="ship-name">Sovereignty Deep Runner</div><div class="ship-class">Submersible Transit — Depth Sovereignty</div><div class="ship-body">Biological-hull submersible for inter-city transit within the Sovereignty. Grown rather than manufactured. Each one is unique, shaped over years to specific route conditions. They last for generations if maintained properly. Off-world travel is handled through surface-breach vessels that can transition from deep water to vacuum.</div></div>
+  </div>
+
+  <div id="yareli-races" class="section-content">
+    <div class="subsection">
+      <div class="subsection-label">Yhran</div>
+      <p>The Yhran are native to the deep ocean layers of Yareli Prime, specifically the crushing pressure zones of the Deep Sovereignty. Over millennia their physiology adapted to environments that should be lethal: extreme depth, near-zero oxygen saturation in surface air, and the vacuum exposure events that once cracked the seafloor open during tectonic venting. They are bipedal, lean, and slightly translucent at the extremities, with a secondary respiratory system that processes dissolved gases directly through the skin. Many Yhran end up in the transit industry, not because they sought it out, but because their biology makes them genuinely well-suited to it, and the system is not subtle about steering people toward their utility.</p>
+      <p><strong>Known by:</strong> Glassbacks, Deep Dwellers, Voidwalkers</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ KETHER -->
+<div class="planet-entry" id="kether">
+  <div class="planet-masthead">
+    <div class="planet-glyph">🪐</div>
+    <div class="planet-title-block">
+      <div class="planet-name">Kether</div>
+      <div class="planet-tagline">The war has a front line. It runs through every family.</div>
+      <div class="planet-meta">
+        <span class="meta-tag mt-gov">Bipolar — Elevation Front / Foundationist Compact</span>
+        <span class="meta-tag mt-env">Earth-similar / militarized contested zones</span>
+        <span class="meta-tag mt-sys">Keth System — Single inhabited world + moon</span>
+        <span class="meta-tag mt-pol">Bipolar</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab-btn active" onclick="showTab(this,'kether','system')">System</button>
+    <button class="tab-btn" onclick="showTab(this,'kether','culture')">Culture</button>
+    <button class="tab-btn" onclick="showTab(this,'kether','leadership')">Leadership</button>
+    <button class="tab-btn" onclick="showTab(this,'kether','characters')">Characters</button>
+    <button class="tab-btn" onclick="showTab(this,'kether','families')">Families</button>
+    <button class="tab-btn" onclick="showTab(this,'kether','ships')">Ships & Travel</button>
+    <button class="tab-btn" onclick="showTab(this,'kether','races')">Races</button>
+  </div>
+
+  <div id="kether-system" class="section-content active">
+    <div class="system-note"><div class="system-note-label">Solar System — Keth System</div><p>Kether orbits a G-type star almost identical to Sol, which contributed to its early colonization enthusiasm — it looked like home and largely behaved like home. The system has two other planets, both uninhabitable, and one moon, Korvus, which is Kether's most diplomatically significant address despite being its smallest. The war has given both factions strong motivation to maintain off-world military capacity, and the Keth system has the most active military launch infrastructure of any single-world system in settled space.</p></div>
+    <p>Kether's war is thirty years old and shows no signs of resolution because neither side can achieve the thing that would end it. The Elevation Front cannot occupy Foundationist territory — the Compact's prepared defenses and attrition doctrine make it too costly. The Compact cannot push the Front back — augmented Front soldiers in offensive operations are genuinely difficult to stop. The contested zone between them has become a permanent geography, a stretch of territory that both sides have fought over so many times that neither has ever held it long enough to build anything worth keeping.</p>
+    <div class="moon-block"><div class="moon-name">Korvus</div><div class="moon-body">Neutral ground by treaty, weapons testing range by practice. Both factions maintain facilities officially designated as research and logistics. In practice Korvus is where operations that the war's formal rules don't permit get run — extraction, experimental augmentation trials, and the quiet back-channel conversations that happen when the official ceasefire negotiations are going nowhere. The moon's administrator is technically a joint appointment. In practice the administrator's primary qualification is knowing which questions not to ask.</div></div>
+  </div>
+
+  <div id="kether-culture" class="section-content">
+    <div class="subsection"><div class="subsection-label">Elevation Front Society</div><p>The Front's civilian society is augmentation-saturated. Clinics in every district. Overlays available at multiple price points for different capability brackets. Children whose families can afford it receive baseline neural processing enhancements before adolescence. The social consequence is a population where the gap between augmented and unaugmented individuals is visible and significant, and where the unaugmented are a small enough minority that their position is socially precarious.</p></div>
+    <div class="subsection"><div class="subsection-label">Foundationist Compact Society</div><p>Compact civilian life has a conscript-adjacent quality — not mandatory service, but a cultural expectation of readiness that starts in childhood. Physical fitness curricula in schools. Weapons familiarity as a standard adult skill. Community defense drills that function partly as social occasions. The Compact has built a society where the military capacity isn't separate from the civilian population; the civilian population is the military capacity, waiting.</p></div>
+    <div class="subsection"><div class="subsection-label">Customs</div><p>Both sides have developed identification customs that function as tests. Elevation Front residents often include subtle augmentation references in small talk that an unaugmented person wouldn't catch. Compact residents have handshake variations and phrasing patterns that are shibboleths for the community. In the contested zone, knowing both and revealing neither is a survival skill.</p></div>
+  </div>
+
+  <div id="kether-leadership" class="section-content">
+    <div class="subsection"><div class="subsection-label">Elevation Front</div><p>Led by the Ascension Council, a seven-seat body of faction leaders whose positions are held through demonstrated contribution to the Front's military and technological development. The current First Chair is <strong>Davan Morel</strong>, a former combat augmentation engineer whose designs are responsible for the neural compression implants now standard in Front infantry. He views the war as a problem that better augmentation will eventually solve and has been wrong about this for twelve years without changing the view.</p></div>
+    <div class="subsection"><div class="subsection-label">Foundationist Compact</div><p>Led by the High Compact, an elected body whose members serve fixed terms and face genuine recall mechanisms — the Compact's political system is more democratically functional than most settled-world governments because a culture of institutional accountability developed during the long defensive war as a practical necessity. Current High Marshal is <strong>Sera Vane</strong>, a career military officer who transitioned to political leadership after twenty years on the contested zone's defensive lines. She has a detailed personal understanding of what the war costs and discusses it publicly in a way that is unusual among the Compact's leadership class.</p></div>
+  </div>
+
+  <div id="kether-characters" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">Davan Morel</div><div class="card-role">First Chair — Elevation Front Ascension Council</div><div class="card-body">Engineer-turned-politician. His augmentation designs are in the bodies of most Front soldiers alive today. Believes the war is a calibration problem, not a value conflict. Twelve years of evidence to the contrary has not moved him.</div></div>
+      <div class="card"><div class="card-name">Sera Vane</div><div class="card-role">High Marshal — Foundationist Compact</div><div class="card-body">Twenty years on the contested zone's defensive lines before politics. Speaks about the war's cost with a frankness that makes her colleagues uncomfortable and her constituents trust her. Looking for a version of peace that isn't surrender.</div></div>
+      <div class="card"><div class="card-name">The Administrator</div><div class="card-role">Korvus Moon Station — Joint Appointment</div><div class="card-body">No public name attached to the role, by design. The Administrator of Korvus is a joint appointment from both factions, selected specifically for their lack of strong factional loyalty. The current holder has survived three changes of leadership on both sides, which suggests either perfect neutrality or perfect concealment.</div></div>
+      <div class="card"><div class="card-name">Nara Solt</div><div class="card-role">Contested Zone Fixer — Independent</div><div class="card-body">Operates in the contested zone's dead settlements, running information and occasional personnel between factions that cannot officially contact each other. Not employed by either side. Employed by the situation, which always pays.</div></div>
+    </div>
+  </div>
+
+  <div id="kether-families" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">House Morel</div><div class="card-role">Corporate-Military Dynasty — Elevation Front</div><div class="card-body">Two generations of augmentation engineers and military contractors. The family's patents underpin a significant portion of the Front's standard combat augmentation suite. Their wealth is directly indexed to the war continuing.</div></div>
+      <div class="card"><div class="card-name">The Vane Commission</div><div class="card-role">Military Dynasty — Foundationist Compact</div><div class="card-body">Four generations of Compact military officers. Not politicians until Sera Vane's transition. The family has a reputation for producing people who are genuinely good at the job and genuinely bad at self-promotion, which has kept them out of the highest positions until now.</div></div>
+      <div class="card"><div class="card-name">The Threshold Houses</div><div class="card-role">Old Money — Neutral Adjacent</div><div class="card-body">A small number of families wealthy enough to maintain property on both sides of the ideological divide. They do this openly and both factions tolerate it because the Threshold Houses provide financial services neither side can get elsewhere without the other finding out. Their neutrality is entirely transactional and everyone understands this.</div></div>
+    </div>
+  </div>
+
+  <div id="kether-ships" class="section-content">
+    <div class="ship-entry"><div class="ship-name">Compact Defense Carrier</div><div class="ship-class">Foundationist Military Vessel</div><div class="ship-body">Heavy, well-armored, designed for sustained operations rather than speed. The Compact's military doctrine in space mirrors its ground doctrine: fortify, endure, outlast. Their carriers carry more defensive systems than offensive ones and are genuinely hard to destroy.</div></div>
+    <div class="ship-entry"><div class="ship-name">Front Lancer</div><div class="ship-class">Elevation Front Military Vessel</div><div class="ship-body">Fast, augmentation-assisted crew, designed for aggressive interdiction. Front military ships are crewed by augmented personnel whose reaction times and coordination exceed standard human performance. They are harder to maintain than Compact vessels and hit considerably harder in the short term.</div></div>
+  </div>
+
+  <div id="kether-races" class="section-content">
+    <div class="subsection">
+      <div class="subsection-label">Preatori</div>
+      <p>The Preatori emerged from the contested zone on Kether, specifically from the buffer communities that formed between the Elevation Front and the Foundationist Compact. They are not exclusively aligned with either faction. Historically they filled mercenary and enforcement roles for both sides simultaneously, which made them universally useful and universally distrusted. Physically they are dense, built wider than most humanoid species, with a skeletal structure that reads on scans as partially reinforced even without augmentation. Whether this is natural adaptation to the violence-saturated environment they evolved in, or something that happened to an early population and became inherited, is unclear.</p>
+      <p><strong>Known by:</strong> Meatheads, Slabs, Wardogs</p>
+    </div>
+    <div class="subsection">
+      <div class="subsection-label">The Cleansers — Keth Variant</div>
+      <p>The Cleansers are a radicalized cultural faction within Keth society, originating from a generation that watched Keth diplomatic influence be systematically dismantled by the Directorate through calculated marginalization. The ideology that emerged is not subtle: Keth purity, Keth supremacy, and a theological framework built around an entity called the Blood Arbiter, whose doctrine holds that the blood of enemies from lesser lineages is a form of communion. Most Keth regard them with a complicated mixture of disgust and understanding about where the ideology came from, without endorsing where it went. The Cleansers regard that ambivalence as cowardice. Kether's contested zone has provided fertile ground for their recruitment and a convenient theater for their doctrine.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ CONSTANTINE -->
+<div class="planet-entry" id="constantine">
+  <div class="planet-masthead">
+    <div class="planet-glyph">🪐</div>
+    <div class="planet-title-block">
+      <div class="planet-name">Constantine-1</div>
+      <div class="planet-tagline">Someone else's future, buried in the desert.</div>
+      <div class="planet-meta">
+        <span class="meta-tag mt-gov">Multipolar — Competing Excavation Factions</span>
+        <span class="meta-tag mt-env">Desert plateaus / high mountain ranges / ruin networks</span>
+        <span class="meta-tag mt-sys">Constal System — Archaeologically significant</span>
+        <span class="meta-tag mt-pol">Multipolar</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab-btn active" onclick="showTab(this,'constantine','system')">System</button>
+    <button class="tab-btn" onclick="showTab(this,'constantine','culture')">Culture</button>
+    <button class="tab-btn" onclick="showTab(this,'constantine','leadership')">Leadership</button>
+    <button class="tab-btn" onclick="showTab(this,'constantine','characters')">Characters</button>
+    <button class="tab-btn" onclick="showTab(this,'constantine','families')">Families</button>
+    <button class="tab-btn" onclick="showTab(this,'constantine','ships')">Ships & Travel</button>
+    <button class="tab-btn" onclick="showTab(this,'constantine','races')">Races</button>
+  </div>
+
+  <div id="constantine-system" class="section-content active">
+    <div class="system-note"><div class="system-note-label">Solar System — Constal System</div><p>Constantine-1 is the only inhabited planet in the Constal System, orbiting a dim, aging F-type star. Two other planets in the system show signs of ancient terraforming activity that was abandoned or interrupted — neither is habitable, but both have been extensively surveyed for artifacts from the same pre-human civilization that occupied Constantine-1. The findings in those surveys are classified by multiple competing factions and probably overlap more than any of them would admit. The designation "Constantine-1" implies more numbered planets; there are no others. The name was given by the first survey team before the scope of the ruins was understood, and changing it would require an administrative consensus that no one on the planet can currently form.</p></div>
+    <p>Constantine-1 predates human expansion. Its ruins belong to a civilization that operated at full planetary scale, built infrastructure that lasted thousands of years without maintenance, and then disappeared without leaving refugee populations, exodus records, or any biological remains. The technical capabilities evidenced by intact artifacts exceed current human engineering in specific domains — primarily energy storage and materials science. Nothing that has been reverse-engineered from the ruins is fully understood by its engineers; they can replicate the function without understanding the principle.</p>
+    <p>This has made Constantine-1 one of the most strategically significant planets in settled space and one of the most ungovernable. Power belongs to whoever controls the active dig sites, and those change constantly.</p>
+  </div>
+
+  <div id="constantine-culture" class="section-content">
+    <div class="subsection"><div class="subsection-label">Dig Culture</div><p>Constantine-1 has produced a culture of obsessive patience. The work is slow, the environment is hostile, and the return on effort is wildly inconsistent — weeks of nothing followed by a single find that changes everything. The people who stay are the ones who can live in that rhythm. The ones who can't leave within their first year, usually with nothing to show for it.</p></div>
+    <div class="subsection"><div class="subsection-label">Trust and Paranoia</div><p>Trust on Constantine-1 is built through demonstration rather than declaration. New arrivals are tested through low-stakes situations before being brought into anything that matters. The most reliable test is how someone handles a dry week — when nothing turns up, when morale drops, when the temptation to cut corners or share information they shouldn't is highest. The people who pass this without being told they were being watched are the ones worth keeping.</p></div>
+    <div class="subsection"><div class="subsection-label">Customs</div><p>Constantine-1 residents have a custom of sharing discoveries publicly within their faction before any outside sale or analysis. Withholding a find from your own team is the closest thing to a universal social violation the planet has. Withholding from outside factions is expected and respected. The distinction matters enormously.</p></div>
+  </div>
+
+  <div id="constantine-leadership" class="section-content">
+    <div class="subsection"><div class="subsection-label">Faction Structure</div><p>There is no planetary government. The closest equivalent is the Constal Accord, a framework treaty that establishes claim-marking rules, dispute arbitration processes, and a shared prohibition on destroying ruins. The Accord has no enforcement mechanism beyond the mutual interest of its signatories in not having everyone abandon it simultaneously. Most factions comply with it most of the time because the alternative is open conflict that would destroy the sites they're all trying to exploit.</p><p>The most powerful current faction is the <strong>Remnant Academic Consortium</strong>, a coalition of research institutions that collectively controls the most active excavation zones in the northern plateau region. Their leader, <strong>Director Ossian Vrel</strong>, is an archaeologist who has spent forty years on Constantine-1 and is widely understood to know more about the pre-human civilization than anyone alive — and to be deliberately withholding the most significant portions of that knowledge from everyone, including his own Consortium.</p></div>
+  </div>
+
+  <div id="constantine-characters" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">Director Ossian Vrel</div><div class="card-role">Lead — Remnant Academic Consortium</div><div class="card-body">Forty years on Constantine-1. Almost certainly knows more than he publishes. His monographs are the most-cited academic works in the field and are known within the Consortium to represent roughly 30% of what he's actually found. Nobody knows what the other 70% contains.</div></div>
+      <div class="card"><div class="card-name">Kael Rend</div><div class="card-role">Extraction Operator — Southern Ranges</div><div class="card-body">Does not pretend to be an academic. Runs the most profitable extraction operation on the planet by finding artifacts and moving them to buyers before any faction can establish a claim. Has been sued under the Constal Accord eleven times. Has settled each time for less than the profit on the relevant find.</div></div>
+      <div class="card"><div class="card-name">The Archivist</div><div class="card-role">Independent Faction — Mountain Complex</div><div class="card-body">A single individual, unknown identity, who has occupied a deep-mountain ruin complex for somewhere between fifteen and twenty-five years. Communicates through intermediaries. Has provided accurate information about ruin locations to three different factions without apparent motivation. Nobody knows what they want.</div></div>
+    </div>
+  </div>
+
+  <div id="constantine-families" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">The Vrel Academic Line</div><div class="card-role">Academic Dynasty</div><div class="card-body">Ossian Vrel's family has been on Constantine-1 for three generations, each producing one significant archaeologist and several who washed out early. The family position is unusual: genuine academic prestige, genuine secrets, and a lineage so associated with the Consortium that their personal interests and institutional interests are effectively indistinguishable.</div></div>
+      <div class="card"><div class="card-name">House Rend</div><div class="card-role">Extraction Dynasty</div><div class="card-body">Three generations of extraction operators who have built a genuinely successful business out of finding and selling artifacts faster than anyone can stop them. Hated by academics, quietly indispensable to buyers who need something specific and can't wait for the academic pipeline.</div></div>
+      <div class="card"><div class="card-name">The Accord Families</div><div class="card-role">Diplomatic Network</div><div class="card-body">A loose grouping of long-term faction representatives who have personally negotiated and re-negotiated the Constal Accord across generations. They are not powerful in the conventional sense. They are the reason the planet has not collapsed into open warfare, which is a different kind of power.</div></div>
+    </div>
+  </div>
+
+  <div id="constantine-ships" class="section-content">
+    <div class="ship-entry"><div class="ship-name">Survey Crawler</div><div class="ship-class">Ground Survey Vessel</div><div class="ship-body">The primary research vehicle on Constantine-1. Not a ship in the spacefaring sense — a ground vehicle built for extended desert and mountain terrain operation, carrying survey equipment, excavation tools, and enough supplies for a three-week independent operation. Factions modify them heavily. The most valuable modification is usually a better sand filtration system.</div></div>
+    <div class="ship-entry"><div class="ship-name">Rend Fast-Lifter</div><div class="ship-class">Extraction Operator Vessel — Unlicensed</div><div class="ship-body">Purpose-built for getting artifacts off the planet quickly. Minimal crew quarters, maximum cargo capacity, optimized for short orbital transit to waiting buyer vessels rather than long-range travel. The Rend family developed the design and refuses to license it. Several have been copied anyway.</div></div>
+  </div>
+
+  <div id="constantine-races" class="section-content">
+    <div class="subsection">
+      <div class="subsection-label">Velthari</div>
+      <p>The Velthari are not native to Constantine-1, or if they are, they arrived before the ruins did, and the ruins are older than human spaceflight. What is documented is that Velthari communities were already established on the planet when the first survey ships arrived, living in close proximity to the ruin sites and maintaining them in ways that suggested ongoing relationships rather than recent discovery. They don't discuss what they know about the original civilization, not because they are hiding it, but because that knowledge seems to be gatekept by elders in their civilization, many of those few elders belonging to Noble Houses. Physically they are toned with unnaturally colored hair, and carry an unusual stillness in their resting state. Their eyes carry a faint bioluminescence in low light, a feature that ruin scholars have noted appears in several intact statuary pieces recovered from the oldest excavation sites. Some fringe scholars insinuate that their race's origin could be connected to the Star Scion phenomenon.</p>
+      <p><strong>Known by:</strong> The Keepers</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ VERNE -->
+<div class="planet-entry" id="verne">
+  <div class="planet-masthead">
+    <div class="planet-glyph">🪐</div>
+    <div class="planet-title-block">
+      <div class="planet-name">Verne</div>
+      <div class="planet-tagline">The jungle doesn't kill you. The people living in it might.</div>
+      <div class="planet-meta">
+        <span class="meta-tag mt-gov">Multipolar — Canopy City-States / Ground Cartels</span>
+        <span class="meta-tag mt-env">Total jungle / extreme vertical stratification</span>
+        <span class="meta-tag mt-sys">Verne System — Single inhabited world + GR0V3</span>
+        <span class="meta-tag mt-pol">Multipolar</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab-btn active" onclick="showTab(this,'verne','system')">System</button>
+    <button class="tab-btn" onclick="showTab(this,'verne','culture')">Culture</button>
+    <button class="tab-btn" onclick="showTab(this,'verne','leadership')">Leadership</button>
+    <button class="tab-btn" onclick="showTab(this,'verne','characters')">Characters</button>
+    <button class="tab-btn" onclick="showTab(this,'verne','families')">Families</button>
+    <button class="tab-btn" onclick="showTab(this,'verne','ships')">Ships & Travel</button>
+    <button class="tab-btn" onclick="showTab(this,'verne','races')">Races</button>
+  </div>
+
+  <div id="verne-system" class="section-content active">
+    <div class="system-note"><div class="system-note-label">Solar System — Verne System</div><p>Verne orbits a bright K-type star in a system with two smaller companion planets that are geologically inert and economically irrelevant. GR0V3, Verne's moon, is the system's most strategically significant secondary body — it serves as the planet's transit hub and the only fully neutral ground on which the canopy city-states and the ground cartels can interact without either party having home advantage. The system's relative isolation means off-world travel is expensive and the planet's internal politics are unusually self-contained.</p></div>
+    <p>Verne is stratified by altitude in a way that has shaped every aspect of its civilization. The jungle covers the entire surface without interruption. At ground level, sunlight doesn't reach — the canopy two to four hundred meters up blocks it entirely, and the lower jungle operates in permanent biological twilight, growing around chemical cycles that produce compounds lethal to most unprotected offworlders. The canopy, where the megaflora crowns interlock into something close to a secondary ground, gets light, is defensible, and is where civilization landed.</p>
+    <div class="moon-block"><div class="moon-name">GR0V3</div><div class="moon-body">Artificially structured, deliberately neutral. GR0V3 functions as Verne's off-world transit hub and the one place where canopy and cartel can share physical space without the power dynamics of either's home territory applying. The moon's administration enforces neutrality through practical threat: anyone who disrupts GR0V3's function loses access to it, and losing access to the only transit hub in the system is a serious enough problem that even the largest cartels have not tested it.</div></div>
+  </div>
+
+  <div id="verne-culture" class="section-content">
+    <div class="subsection"><div class="subsection-label">Canopy Culture</div><p>Canopy city culture varies between cities — each has developed independently enough that customs, architecture, and governance differ meaningfully from one to the next. The common thread is a relationship with height: canopy cities decorate with altitude markers, buildings are valued partly by elevation, and the phrase "going down" carries a weight in most canopy dialects that has nothing to do with literal descent. It means failure, danger, and loss of standing simultaneously.</p></div>
+    <div class="subsection"><div class="subsection-label">Ground Level Culture</div><p>Ground-level culture is pragmatic in the way that cultures get when the environment makes everything else secondary. The cartels have their own hierarchies, loyalties, and customs, but they all share an orientation toward demonstrable capability — in navigating the lower jungle, in handling chemical exposure, in the specific kinds of violence that the cartel economy makes necessary. Offworlders who arrive at ground level without preparation generally don't last long enough to learn the customs.</p></div>
+    <div class="subsection"><div class="subsection-label">The Substrate Problem</div><p>Both canopy and cartel cultures share one thing: anxiety about the root layer. The substrate fauna that live below the ground level — older than the jungle, larger than anything on the surface — emerge without predictability and in numbers that neither canopy defensive systems nor cartel armed responses handle well. Both sides fund research into the causes. Neither has found an answer. The incidents are getting more frequent.</p></div>
+  </div>
+
+  <div id="verne-leadership" class="section-content">
+    <div class="subsection"><div class="subsection-label">Canopy City-States</div><p>Each canopy city operates independently. The closest equivalent to intercanopy governance is the Canopy Assembly, a loose forum where city governors meet annually to discuss shared concerns — primarily the substrate emergence problem and cartel expansion into contested lower-canopy zones. The Assembly has no enforcement power. It is a place where cities that need to coordinate can do so without formally acknowledging that they need each other. The current most influential city-governor is <strong>Aldis Kern</strong> of Highmark City, who has been pushing for a formal mutual defense treaty against substrate incursions for three years and has not yet gotten a majority.</p></div>
+    <div class="subsection"><div class="subsection-label">Ground Cartels</div><p>The dominant cartel is the <strong>Greenbelt Compact</strong>, which controls the extraction and processing routes for the lower jungle's pharmaceutical output across the planet's most productive chemical zones. Led by <strong>Ratha Voss</strong>, a second-generation cartel operator who expanded the Compact's territory through a combination of selective violence and supply agreements that made competing with them economically irrational rather than just dangerous.</p></div>
+  </div>
+
+  <div id="verne-characters" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">Aldis Kern</div><div class="card-role">Governor — Highmark Canopy City</div><div class="card-body">Most vocal advocate for formal canopy military coordination. Has seen three substrate emergences from his city's defensive platform. Is running out of patience for Assembly consensus-building at a pace that he considers suicidal given the emergence frequency trend.</div></div>
+      <div class="card"><div class="card-name">Ratha Voss</div><div class="card-role">Director — Greenbelt Compact</div><div class="card-body">Expanded her family's cartel by making competition irrational rather than just dangerous. Operates with a businessman's patience and a cartel operator's clarity about what happens when patience runs out. Has a standing supply agreement with four canopy cities that they find economically essential and politically uncomfortable.</div></div>
+      <div class="card"><div class="card-name">Sel</div><div class="card-role">Substrate Researcher — GR0V3 Station</div><div class="card-body">The only researcher with data from both canopy-funded and cartel-funded emergence studies. Works out of GR0V3 because it's the only place neither side can pull funding simultaneously. Has a theory about what's driving emergence frequency increase. Has not published it yet because the implications require more verification and because they are alarming enough that publishing prematurely would cause more problems than it solves.</div></div>
+    </div>
+  </div>
+
+  <div id="verne-families" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">House Kern</div><div class="card-role">Political Dynasty — Highmark City</div><div class="card-body">Three generations of Highmark governors. The family built Highmark's defensive platform infrastructure and has governed the city since. Aldis is the first in the line to push for inter-city coordination rather than independent city preparedness. His predecessors would have disagreed with the approach. His predecessors didn't live through the third emergence.</div></div>
+      <div class="card"><div class="card-name">The Voss Compact</div><div class="card-role">Cartel Dynasty — Greenbelt</div><div class="card-body">Two generations of cartel operators who built the Greenbelt Compact from a regional extraction crew into the dominant ground-level economic force. Ratha Voss's expansion strategy differs from her father's primarily in its preference for economic pressure over direct violence — not for ethical reasons, but because economic pressure doesn't generate the kind of response that disrupts supply chains.</div></div>
+    </div>
+  </div>
+
+  <div id="verne-ships" class="section-content">
+    <div class="ship-entry"><div class="ship-name">Canopy Lifter</div><div class="ship-class">Intra-Planetary — Canopy to GR0V3</div><div class="ship-body">Launches from platform-mounted catapults on the larger canopy cities. Designed for the specific challenge of clearing Verne's atmosphere, which is complicated by the jungle's chemical output affecting lower-altitude drive efficiency. Reliable rather than fast. The cartels use modified versions for rapid transit between ground processing sites and GR0V3.</div></div>
+    <div class="ship-entry"><div class="ship-name">Ground Runner</div><div class="ship-class">Cartel Vessel — Lower Jungle Transit</div><div class="ship-body">Not a spacecraft. A heavily reinforced ground vehicle built for the lower jungle's chemical and biological hazards — sealed atmosphere, chemical-resistant hull, and enough defensive systems to deter the fauna that the lower jungle produces. The cartel's primary logistical vehicle. Building one that lasts more than three years in the lower jungle is considered a significant engineering achievement.</div></div>
+  </div>
+
+  <div id="verne-races" class="section-content">
+    <div class="subsection">
+      <div class="subsection-label">Thornkin</div>
+      <p>The Thornkin are what happens when a species spends long enough inside an ecosystem that responds to consciousness and starts responding back. They began as human settlers on Verne, generations ago, who underwent the biological modifications that survival on that planet demands. At some point the modifications stopped being chosen and started being given — by the jungle, or whatever intelligence operates through it. Thornkin have plant-analogous tissue woven through their musculature: slow-growing, semi-autonomous structures that respond to damage the way bark does, hardening, sealing, redirecting growth. Their skin carries a faint green-grey cast. In deep jungle they become very difficult to see. They don't fully understand their own biology, and the ones who have tried to study it clinically report that the tissue behaves differently when observed than when it isn't.</p>
+      <p><strong>Known by:</strong> Branch Swingers, Wildmen</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ HORNE -->
+<div class="planet-entry" id="horne">
+  <div class="planet-masthead">
+    <div class="planet-glyph">🪐</div>
+    <div class="planet-title-block">
+      <div class="planet-name">Horne</div>
+      <div class="planet-tagline">They have spent centuries learning how to make colonization expensive.</div>
+      <div class="planet-meta">
+        <span class="meta-tag mt-gov">Multipolar — Extraction Guild Council</span>
+        <span class="meta-tag mt-env">Rocky plains / deep canyons / amber-sky atmosphere</span>
+        <span class="meta-tag mt-sys">Thren System — Threnite monopoly world</span>
+        <span class="meta-tag mt-pol">Multipolar</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab-btn active" onclick="showTab(this,'horne','system')">System</button>
+    <button class="tab-btn" onclick="showTab(this,'horne','culture')">Culture</button>
+    <button class="tab-btn" onclick="showTab(this,'horne','leadership')">Leadership</button>
+    <button class="tab-btn" onclick="showTab(this,'horne','characters')">Characters</button>
+    <button class="tab-btn" onclick="showTab(this,'horne','families')">Families</button>
+    <button class="tab-btn" onclick="showTab(this,'horne','ships')">Ships & Travel</button>
+  </div>
+
+  <div id="horne-system" class="section-content active">
+    <div class="system-note"><div class="system-note-label">Solar System — Thren System</div><p>Horne orbits a dim K-type star alongside three other planets, none of which are inhabited or particularly notable. The system's significance is entirely Horne's Threnite deposits — the mineral is essential to the construction of long-range interstellar relay infrastructure, which makes every major power in settled space dependent on what Horne produces. This gives Horne an economic leverage wildly disproportionate to its size, population, or military capacity. The Hornites have spent generations learning to use that leverage without triggering the kind of response that would justify an actual occupation. So far, it has worked. Selt, the processing moon, is technically the Thren System's highest-traffic transit point despite being smaller than some arcologies on Gaia.</p></div>
+    <p>Horne is not a comfortable place. The atmosphere is low-oxygen enough to require filtration for most offworlders, the terrain is severe, and the climate produces long shadows and a dim sun that never feels warm. The native population, adapted over generations to the conditions, has lung capacity around forty percent above human baseline and a cardiovascular system that makes most of them constitutionally calm in a way that offworlders mistake for indifference and is actually just physiology.</p>
+    <div class="moon-block"><div class="moon-name">Selt</div><div class="moon-body">The processing and export station for Threnite. Technically neutral ground per the guild treaty; in practice, every major power in the system maintains a presence here and none of them trust each other. Selt has more active intelligence operations per square meter than any other location in settled space, which is an estimate rather than a documented fact because nobody is documenting it officially.</div></div>
+    <div class="moon-block"><div class="moon-name">Tayce</div><div class="moon-body">Informally called "The Quiet." Every survey team sent to establish a permanent presence has eventually requested reassignment. No hostile incidents. No equipment failures. People just stop wanting to be there. The guild treaty prohibits solo visits. This rule was added after the third reassignment request came from a solo researcher who couldn't explain why they needed to leave, only that they did.</div></div>
+  </div>
+
+  <div id="horne-culture" class="section-content">
+    <div class="subsection"><div class="subsection-label">Patience as Virtue</div><p>Hornite culture treats patience as a near-spiritual value, and the distinction between patience and passivity is one that every Hornite child learns explicitly. Patience is active: planning over long horizons, building trust slowly, letting a situation develop to your advantage before moving. Passivity is failure. The cultural phrase for a bad decision is one that "moved before the stone was ready" — a reference to the canyon geology, where rock faces collapse on predictable stress schedules if you read them correctly.</p></div>
+    <div class="subsection"><div class="subsection-label">Engineering and Diplomacy</div><p>Horne produces exceptional engineers and notoriously difficult diplomats, and these are related. The engineering culture prizes understanding a system completely before modifying it. The diplomatic culture applies this principle to negotiation — Hornite negotiators are famous for arriving at talks having studied their counterpart's positions more thoroughly than the counterpart has studied their own. This is either preparation or an aggressive act, depending on the counterpart.</p></div>
+    <div class="subsection"><div class="subsection-label">Customs</div><p>Hornites use a greeting custom that involves stating your current project or primary concern rather than pleasantries — the equivalent of "hello" is closer to "what are you working on." Failing to have an answer is social discomfort; having a vague answer is worse. Having a specific, long-horizon answer is the best possible start to any interaction.</p></div>
+  </div>
+
+  <div id="horne-leadership" class="section-content">
+    <div class="subsection"><div class="subsection-label">The Extraction Guild Council</div><p>Three major guilds — the Threnite Extraction Authority, the Processing Guild, and the Transit Compact — plus four smaller ones share governance through a council that has been renegotiating its foundational treaty for sixty years. The treaty sets extraction quotas, pricing frameworks, and interplanetary sale terms. Every major power that depends on Threnite has tried to influence the treaty. None have succeeded in changing terms they didn't like because the guilds have a sixty-year practice of presenting a unified front to outside pressure while fighting each other internally. The current Council Chair is <strong>Havet Sorn</strong> of the Threnite Extraction Authority, whose family has held that guild's leadership for three generations and whose negotiating reputation is such that other system governments brief against meeting him personally.</p></div>
+  </div>
+
+  <div id="horne-characters" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">Havet Sorn</div><div class="card-role">Council Chair — Threnite Extraction Authority</div><div class="card-body">Third-generation guild leader. Has conducted the same foundational treaty negotiation with outside powers forty-seven times across his career, never conceding on the core pricing framework. Other governments brief against meeting him personally. He finds this flattering and occasionally useful.</div></div>
+      <div class="card"><div class="card-name">Lenna Cord</div><div class="card-role">Selt Station Administrator</div><div class="card-body">Manages the most intelligence-saturated location in settled space without official acknowledgment that the intelligence operations exist. Has worked with representatives from eight different governments and factions in the past year, none of whom know about the others. Maintains this through a scheduling system of genuine complexity.</div></div>
+      <div class="card"><div class="card-name">The Tayce Researcher</div><div class="card-role">Last Known Occupant — Tayce Moon</div><div class="card-body">The last solo researcher to visit Tayce requested reassignment nine months ago. Their final report was a single line: "The quiet is not empty." The guild council has not sent anyone else since. Nobody has formally discussed what the line means. Everyone has thought about it.</div></div>
+    </div>
+  </div>
+
+  <div id="horne-families" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">House Sorn</div><div class="card-role">Guild Dynasty — Extraction Authority</div><div class="card-body">Three generations in guild leadership, each one having held the Council Chair at some point. The family has built its position through genuine technical expertise in Threnite extraction and through the kind of long-horizon relationship management that Hornite culture prizes. The outside world perceives them as a monolith. Internally, every generation has had at least one significant succession conflict that was resolved before it became public.</div></div>
+      <div class="card"><div class="card-name">The Cord Network</div><div class="card-role">Administrative Dynasty — Selt Station</div><div class="card-body">The Cord family has staffed Selt Station's administrative layer for two generations. They are not powerful in the guild sense but are deeply embedded in the operational infrastructure of the station. Information about what happens on Selt passes through Cord hands first.</div></div>
+    </div>
+  </div>
+
+  <div id="horne-ships" class="section-content">
+    <div class="ship-entry"><div class="ship-name">Threnite Hauler</div><div class="ship-class">Guild Export Freighter</div><div class="ship-body">Purpose-built for safe Threnite transport — the mineral reacts badly with certain common drive systems, requiring shielded cargo holds and specific transit protocols. The guild controls the design and licenses it to approved carriers only, which is one of several mechanisms through which they maintain control of the supply chain beyond the point of extraction.</div></div>
+    <div class="ship-entry"><div class="ship-name">Guild Patrol Vessel</div><div class="ship-class">Security — Horne System</div><div class="ship-body">Not heavily armed by military standards, but present in enough numbers that the Horne system is effectively patrolled. Primarily serves to discourage unauthorized extraction attempts and to maintain the legal fiction that the system is neutrally policed rather than guild-controlled. Most outside powers accept this fiction because the alternative is challenging it.</div></div>
+  </div>
+</div>
+
+<!-- ============================================================ ISOPRE -->
+<div class="planet-entry" id="isopre">
+  <div class="planet-masthead">
+    <div class="planet-glyph">🪐</div>
+    <div class="planet-title-block">
+      <div class="planet-name">Isopre</div>
+      <div class="planet-tagline">The infrastructure is the argument. The argument is over.</div>
+      <div class="planet-meta">
+        <span class="meta-tag mt-gov">Unipolar — Continuance Authority</span>
+        <span class="meta-tag mt-env">Tundra / sub-surface cities / extreme seasonal shifts</span>
+        <span class="meta-tag mt-sys">Isolen System — Single inhabited world + moon</span>
+        <span class="meta-tag mt-pol">Unipolar</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab-btn active" onclick="showTab(this,'isopre','system')">System</button>
+    <button class="tab-btn" onclick="showTab(this,'isopre','culture')">Culture</button>
+    <button class="tab-btn" onclick="showTab(this,'isopre','leadership')">Leadership</button>
+    <button class="tab-btn" onclick="showTab(this,'isopre','characters')">Characters</button>
+    <button class="tab-btn" onclick="showTab(this,'isopre','families')">Families</button>
+    <button class="tab-btn" onclick="showTab(this,'isopre','ships')">Ships & Travel</button>
+  </div>
+
+  <div id="isopre-system" class="section-content active">
+    <div class="system-note"><div class="system-note-label">Solar System — Isolen System</div><p>Isopre orbits a variable star in the Isolen System — the star's output fluctuates on a long cycle that contributes to Isopre's extreme seasonal shifts. Two other planets in the system are uninhabited; neither is particularly close. Edris, Isopre's habitable moon, has a more stable climate than the planet below partly because it's far enough from the star's direct variability to buffer the worst effects. This has made Edris effectively Isopre's preferred climate in addition to its administrative center, which tells you something about how the Continuance Authority prioritizes things.</p></div>
+    <p>Isopre's unipolar government emerged from disaster rather than design. The collapse of the previous multi-faction arrangement, during a winter cycle that killed roughly a third of the population when rival factions could not coordinate heating grid distribution, produced the Continuance Authority as a survivor-led reconstruction body that never relinquished the infrastructure it built during the emergency. Two hundred years later, the Authority holds the heating grid, the water recycling systems, and the atmospheric processing network. The leverage is absolute and doesn't require articulating.</p>
+    <div class="moon-block"><div class="moon-name">Edris</div><div class="moon-body">Originally a leadership retreat. Gradually developed into a full administrative and archival center as the Authority's preference for stable climate over proximity to the population became policy. The waitlist to relocate to Edris is not publicly available. People who have tried to obtain it have been told it doesn't exist, which is technically accurate because it is maintained as a classified document rather than a public registry.</div></div>
+  </div>
+
+  <div id="isopre-culture" class="section-content">
+    <div class="subsection"><div class="subsection-label">Preparedness Culture</div><p>Isopre's culture treats preparedness as a moral category. This is not metaphorical — the collapse that produced the Continuance Authority is part of the civic curriculum from early childhood, taught not as history but as a cautionary object lesson in what happens when systems fail and people are not ready for it. The result is a population that is exceptionally good at logistics, resource management, and contingency planning, and that approaches abstract ideological debates with a practical impatience that outsiders sometimes mistake for anti-intellectualism. It isn't. It's a calibration toward questions that have answers you can act on.</p></div>
+    <div class="subsection"><div class="subsection-label">The Residual Archive</div><p>The Archive exists in a deep-mountain complex and contains, according to people who have accessed it, the complete record of everyone who died in the collapse: names, community roles, family connections, documented circumstances. Whether the Authority maintains it as genuine remembrance or as a political tool — a reminder of what happens when the Authority's systems fail — is a question that generates significant private debate and almost no public discussion. Both readings are plausible and neither is provable.</p></div>
+  </div>
+
+  <div id="isopre-leadership" class="section-content">
+    <div class="subsection"><div class="subsection-label">The Continuance Authority</div><p>The Authority is led by the Continuance Council, a body of seven Directors who hold appointments renewable every twelve years through a review process that has never actually removed an incumbent. The current Director-General is <strong>Maren Isold</strong>, who has held the position for twenty-four years and has spent most of that tenure focused on infrastructure redundancy improvements — building backup systems for the backup systems, expanding the heating grid's fail-safe architecture. This is either prudent long-term governance or a systematic effort to make the Authority's position so structurally embedded that removal becomes practically impossible. Both things can be true.</p></div>
+  </div>
+
+  <div id="isopre-characters" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">Maren Isold</div><div class="card-role">Director-General — Continuance Authority</div><div class="card-body">Twenty-four years in the position. Infrastructure-focused governance that has genuinely improved system reliability. Also genuinely made the Authority structurally inextricable from every system the population depends on. Presents these as separate achievements.</div></div>
+      <div class="card"><div class="card-name">Drev Rast</div><div class="card-role">Archive Curator — Residual Archive</div><div class="card-body">Has read every name in the Archive. Is one of three people with unrestricted access. Does not discuss what he has found in terms the Authority hasn't approved. Has, on two occasions, provided information from the Archive to families searching for collapse-era relatives through unofficial channels. The Authority is aware of this. It has not acted on the awareness.</div></div>
+      <div class="card"><div class="card-name">Vel Ondra</div><div class="card-role">Infrastructure Dissenter</div><div class="card-body">Engineer. Former Authority employee. Left after documenting that three of the heating grid's supposedly redundant backup systems share a single point of failure. The Authority has disputed this. The original report is widely circulated in unofficial technical communities and has not been formally disproven.</div></div>
+    </div>
+  </div>
+
+  <div id="isopre-families" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">House Isold</div><div class="card-role">Political Dynasty — Continuance Authority</div><div class="card-body">Maren Isold is the third of her family to hold the Director-General position. The Isold line has maintained its position through genuine competence and through a careful cultivation of the Authority's institutional culture in which family loyalty and institutional loyalty have become effectively synonymous over generations.</div></div>
+      <div class="card"><div class="card-name">The Infrastructure Houses</div><div class="card-role">Technical Aristocracy</div><div class="card-body">Families whose ancestral wealth derives from the reconstruction contracts that built the post-collapse infrastructure. They have maintained technical roles in system maintenance across generations — not because the Authority requires it, but because staying close to the infrastructure they built is how they protect the investments that infrastructure represents.</div></div>
+    </div>
+  </div>
+
+  <div id="isopre-ships" class="section-content">
+    <div class="ship-entry"><div class="ship-name">Authority Supply Runner</div><div class="ship-class">Intra-System Logistics</div><div class="ship-body">Runs between Isopre and Edris on a schedule the Authority publishes and civilians can book passage on through a formal application process. The application process takes four to six weeks. Emergency passage is available at significantly higher cost and requires Authority endorsement. The definition of emergency is determined by the Authority.</div></div>
+  </div>
+</div>
+
+<!-- ============================================================ GANGEN -->
+<div class="planet-entry" id="gangen">
+  <div class="planet-masthead">
+    <div class="planet-glyph">🪐</div>
+    <div class="planet-title-block">
+      <div class="planet-name">Gangen</div>
+      <div class="planet-tagline">It was a city once. Then it kept going.</div>
+      <div class="planet-meta">
+        <span class="meta-tag mt-gov">Multipolar — The Seven Architectures</span>
+        <span class="meta-tag mt-env">Fully urbanized / vertical stratification / no visible surface</span>
+        <span class="meta-tag mt-sys">Vektis Cluster — Shared with Paulea</span>
+        <span class="meta-tag mt-pol">Multipolar</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab-btn active" onclick="showTab(this,'gangen','system')">System</button>
+    <button class="tab-btn" onclick="showTab(this,'gangen','culture')">Culture</button>
+    <button class="tab-btn" onclick="showTab(this,'gangen','leadership')">Leadership</button>
+    <button class="tab-btn" onclick="showTab(this,'gangen','characters')">Characters</button>
+    <button class="tab-btn" onclick="showTab(this,'gangen','families')">Families</button>
+    <button class="tab-btn" onclick="showTab(this,'gangen','ships')">Ships & Travel</button>
+  </div>
+
+  <div id="gangen-system" class="section-content active">
+    <div class="system-note"><div class="system-note-label">Solar System — Vektis Cluster</div><p>Gangen shares the Vektis Cluster with Paulea, orbiting the same dim K-type star. The proximity — four to seven days transit — makes the two planets the most economically integrated pair in settled space. Paulea provides raw materials and labor. Gangen consumes both at a scale that Paulea cannot fully meet and Gangen cannot fully source elsewhere. This dependency is the source of ongoing negotiation between Vektis Corporate Authority and Gangen's Seven Architectures that has been ongoing for eighty years. The negotiation has never fully broken down because neither side can afford the alternative. It has also never resolved because each side believes, incorrectly, that the other needs them slightly more.</p></div>
+    <p>Gangen has no surface. The landmass is buried under four centuries of continuous urban construction, now rising sixty kilometers from the original ground level in the densest districts. It is not a city on a planet. The city is the planet. The Seven Architectures — each named for the infrastructure domain that founded it — manage the transit corridors, power distribution, water recycling, and atmospheric processing that keep sixty kilometers of dense habitation functional. They negotiate constantly. They share a genuine interest in the city not collapsing. Both things are necessary conditions for the current arrangement and neither is sufficient on its own.</p>
+  </div>
+
+  <div id="gangen-culture" class="section-content">
+    <div class="subsection"><div class="subsection-label">Tier Culture</div><p>Gangen's social geography is vertical. The upper tiers are lit, climate-controlled, commercially active, and home to the Architecture leadership and the economic class that supports them. The mid-tiers are where most of the population lives — dense, functional, culturally varied, with enough local identity to feel like distinct communities despite the fact that they are all physically inside the same structure. The Subsurface is its own world.</p></div>
+    <div class="subsection"><div class="subsection-label">The Subsurface</div><p>The deepest inhabited levels predate the current faction arrangement by generations. The communities there have developed their own languages, governance structures, and cultural practices that the upper tiers neither understand nor effectively govern. The Architectures' relationship with the Subsurface is a permanent negotiation: they need the Subsurface's labor and the structural knowledge held by communities maintaining the oldest infrastructure, and the Subsurface needs the supply chains and atmospheric systems from above. The negotiation is conducted through intermediaries, informal agreements, and occasional enforcement actions that both sides understand to be performative rather than genuinely coercive.</p></div>
+    <div class="subsection"><div class="subsection-label">The Foundation Question</div><p>There are structural layers in the deep Subsurface that no current Architecture built and no historian has catalogued. They predate the first megacity construction. The oldest Subsurface communities know about them and do not discuss them with outsiders. The Architecture surveys that have probed deep enough to find them have been quietly shelved. The official surveys don't go that deep. Everyone involved in the unofficial surveys has transferred to other assignments.</p></div>
+  </div>
+
+  <div id="gangen-leadership" class="section-content">
+    <div class="subsection"><div class="subsection-label">The Seven Architectures</div><p>Each Architecture controls a critical infrastructure domain: Transit, Power, Water, Atmosphere, Communications, Construction, and Security. They negotiate through the Grand Compact, an assembly where each Architecture holds a weighted vote based on the current assessed criticality of their domain — which means the vote weights change as conditions change, and gaming those assessments is a significant portion of Gangen's political activity. The current most powerful Architecture is the <strong>Transit Architecture</strong>, whose control of Gangen's orbital access and internal movement networks puts it in a structurally dominant position during the current period of high off-world trade volume. Its Director is <strong>Solen Arch</strong>, who has held the position for eleven years by being genuinely excellent at her job and deeply uninterested in being liked.</p></div>
+  </div>
+
+  <div id="gangen-characters" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">Solen Arch</div><div class="card-role">Director — Transit Architecture</div><div class="card-body">Controls orbital access and internal movement for the most densely populated world in settled space. Eleven years in the position. Excellent at the job. Not interested in being liked, which is unusual enough in Gangen's politics to be memorable.</div></div>
+      <div class="card"><div class="card-name">The Elder</div><div class="card-role">Subsurface Community Leader — Deep Level 40s</div><div class="card-body">No public name. Speaks for the oldest continuously inhabited Subsurface community, which has been in its current location for longer than the Seven Architectures have existed. Negotiates with Architecture intermediaries with the patience of someone whose community has outlasted four previous governance arrangements and expects to outlast this one too.</div></div>
+      <div class="card"><div class="card-name">Ren Castor</div><div class="card-role">Independent Structural Historian</div><div class="card-body">Has been documenting the deep Subsurface's pre-construction-era structural anomalies for twelve years. Has not published findings. Has been offered Architecture consultancy contracts twice and declined both. Currently funded by a source she won't disclose.</div></div>
+    </div>
+  </div>
+
+  <div id="gangen-families" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">The Arch Line</div><div class="card-role">Corporate Dynasty — Transit Architecture</div><div class="card-body">The family name is a coincidence that people from outside Gangen find amusing and Gangenites don't. The Arch family has held Transit Architecture leadership for two generations through a combination of technical expertise and the particular kind of political ruthlessness that Gangen's competitive multi-Architecture environment produces.</div></div>
+      <div class="card"><div class="card-name">The Grand Compact Houses</div><div class="card-role">Architecture Aristocracy</div><div class="card-body">The leading families of each Architecture, formally equal in status and constantly jockeying for effective dominance. The ones with the most durable positions are those who have managed to build infrastructure relationships across multiple Architecture domains — making themselves necessary to more than one power base simultaneously.</div></div>
+      <div class="card"><div class="card-name">The Subsurface Councils</div><div class="card-role">Deep-Level Governance</div><div class="card-body">Not a family in any conventional sense. The governance structures of the deep Subsurface communities function on kinship models that don't map neatly onto the family-dynasty frameworks the upper tiers use. From the outside, they look like extended family networks. From the inside, they are something more complex that the upper tiers have consistently failed to understand when it mattered.</div></div>
+    </div>
+  </div>
+
+  <div id="gangen-ships" class="section-content">
+    <div class="ship-entry"><div class="ship-name">Architecture Transit Hauler</div><div class="ship-class">Intra-Cluster Freight — Gangen-Paulea Route</div><div class="ship-body">The most common vessel on the Gangen-Paulea run. Large capacity, moderate speed, Transit Architecture licensed. The most heavily trafficked interplanetary route in settled space. The four-to-seven-day journey is short enough that cargo crews sometimes don't bother with full crew quarters.</div></div>
+    <div class="ship-entry"><div class="ship-name">Gangen Orbital Station — Hub Seven</div><div class="ship-class">Transit Infrastructure</div><div class="ship-body">Not a ship but a structure — Gangen's primary orbital hub is large enough to be its own community, housing the Transit Architecture's off-world operations and serving as the entry point for all incoming vessels that don't have the clearance for direct planetary approach. Most don't. Hub Seven's processing queues are the reason interplanetary traders factor an extra day into every Gangen delivery estimate.</div></div>
+  </div>
+</div>
+
+<!-- ============================================================ JERICHO-7 -->
+<div class="planet-entry" id="jericho">
+  <div class="planet-masthead">
+    <div class="planet-glyph">🪐</div>
+    <div class="planet-title-block">
+      <div class="planet-name">Jericho-7</div>
+      <div class="planet-tagline">The number is accurate. Learn from it.</div>
+      <div class="planet-meta">
+        <span class="meta-tag mt-gov">Unipolar — Remnant Council</span>
+        <span class="meta-tag mt-env">Recovering ecology / dead zones / two-moon tidal system</span>
+        <span class="meta-tag mt-sys">Jericho System — Seventh colonization attempt</span>
+        <span class="meta-tag mt-pol">Unipolar</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab-btn active" onclick="showTab(this,'jericho','system')">System</button>
+    <button class="tab-btn" onclick="showTab(this,'jericho','culture')">Culture</button>
+    <button class="tab-btn" onclick="showTab(this,'jericho','leadership')">Leadership</button>
+    <button class="tab-btn" onclick="showTab(this,'jericho','characters')">Characters</button>
+    <button class="tab-btn" onclick="showTab(this,'jericho','families')">Families</button>
+    <button class="tab-btn" onclick="showTab(this,'jericho','ships')">Ships & Travel</button>
+  </div>
+
+  <div id="jericho-system" class="section-content active">
+    <div class="system-note"><div class="system-note-label">Solar System — Jericho System</div><p>Jericho-7 orbits an F-type star in a system with four other planets, none of which have been colonized — the earlier colonies tried and failed on two of them before focusing attempts on Jericho-7 specifically. The system's two moons have a measurable tidal effect on the planet's restoration cycles, which the Remnant Council tracks obsessively. The Ledger, the archival station maintained in permanent orbit, is the system's second-most-significant structure after the planet itself, and some would argue the order should be reversed. Off-world interest in the system is primarily academic — Jericho-7's documented failure history is required reading in several colonial planning programs across the settled worlds.</p></div>
+    <p>Six previous colonies failed on Jericho-7. The record of each failure is part of the orientation every new resident completes before being permitted to stay. Not as a warning — as institutional memory that the Remnant Council treats as load-bearing infrastructure. The current colony is a century old, genuinely stable, and governed by people who have spent that century building systems specifically designed to avoid repeating the documented failure modes of their predecessors. This is either admirable or exhausting depending on how much history you're being asked to memorize.</p>
+    <div class="moon-block"><div class="moon-name">The Ledger</div><div class="moon-body">An archival station maintaining the complete record of all six previous colonies: every decision, every failure point, every name. Access is open. The station receives more deliberate visits than any other archival facility in the settled system — people come specifically to read the records, in a way that functions more like pilgrimage than research. The Remnant Council funds it without restriction and has never made accessing its records conditional on anything. This is considered one of the Council's most significant policy choices.</div></div>
+  </div>
+
+  <div id="jericho-culture" class="section-content">
+    <div class="subsection"><div class="subsection-label">Archival Culture</div><p>Jericho-7 culture is archival at its core. Personal record-keeping is a social expectation. Community decisions are documented formally and the documentation is maintained. The phrase "check the record" is used in arguments in the same way other cultures use appeals to authority — except that on Jericho-7, the record is often actually available and often actually consulted.</p></div>
+    <div class="subsection"><div class="subsection-label">Environmental Stewardship</div><p>The dead zones left by previous colonies are not hidden. They are marked, studied, and used as direct object lessons in the cost of extraction without restoration. Environmental enforcement on Jericho-7 is serious in the way that food safety enforcement is serious on a planet that once died from contaminated supply chains — not ideologically, but because the people enforcing it grew up looking at the dead zones and understanding exactly what produced them.</p></div>
+    <div class="subsection"><div class="subsection-label">Customs</div><p>Jericho-7 has a custom of formal decision recording — any decision made by a household, community body, or individual that might affect others is written down and filed with the community archive. This is not legally mandatory for individuals but is culturally expected, and people who consistently fail to do it are regarded with the specific suspicion that the planet's history has trained into its residents: someone who doesn't record their decisions is someone who doesn't want their decisions reviewed.</p></div>
+  </div>
+
+  <div id="jericho-leadership" class="section-content">
+    <div class="subsection"><div class="subsection-label">The Remnant Council</div><p>A representative body whose members are elected on fixed terms with mandatory rotation limits and a formal recall mechanism that has been used fourteen times in the Council's hundred-year history. The current Council Chair is <strong>Sera Lend</strong>, whose primary legislative focus has been expanding the restoration zones in the dead-zone transition areas — the boundary regions where the recovering ecology meets the dead zones and where careful intervention can accelerate regrowth. She is the second Council Chair in succession to make this a priority, which, on Jericho-7, is considered strong evidence that the approach is working.</p></div>
+  </div>
+
+  <div id="jericho-characters" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">Sera Lend</div><div class="card-role">Council Chair — Remnant Council</div><div class="card-body">Restoration-focused. Second successive Chair to prioritize the dead-zone transition work. Patient, archivally precise, and unusually willing to publicly acknowledge when a decision was wrong and document the correction. This is unusual enough among planetary leaders to be genuinely notable.</div></div>
+      <div class="card"><div class="card-name">The Ledger Keeper</div><div class="card-role">Chief Archivist — The Ledger Station</div><div class="card-body">Maintains the complete record of six colony failures and one success. Has read all of it. Is one of perhaps a dozen people alive with a comprehensive understanding of the full failure history. Gives guided reading sessions to visitors who request them. Is always booked months in advance.</div></div>
+      <div class="card"><div class="card-name">Orin Vast</div><div class="card-role">Dead Zone Researcher</div><div class="card-body">Has spent twenty years studying the dead zones' slow recovery and the points where human intervention helps versus hinders it. His findings have directly informed restoration policy. Is currently documenting an anomaly in one of the oldest dead zones where recovery is proceeding at a rate that doesn't match the model. Has not published the anomaly yet because he doesn't have an explanation for it.</div></div>
+    </div>
+  </div>
+
+  <div id="jericho-families" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">The Remnant Families</div><div class="card-role">Founding Dynasty</div><div class="card-body">The families of the sixth colony's survivors who founded the current colony. Their descendant status is publicly recognized and carries social weight, though the Council carefully avoids translating that recognition into formal political advantage — the records show clearly enough what happens when founding families treat governance as inheritance.</div></div>
+      <div class="card"><div class="card-name">The Restoration Houses</div><div class="card-role">Environmental Aristocracy</div><div class="card-body">Families whose wealth derives from the restoration industry — the ecological engineering firms, the dead-zone remediation companies, and the biological research institutions that have built genuinely valuable expertise over a century of work. They have political influence proportional to how essential their work is, which is considerable.</div></div>
+    </div>
+  </div>
+
+  <div id="jericho-ships" class="section-content">
+    <div class="ship-entry"><div class="ship-name">Remnant Survey Vessel</div><div class="ship-class">Ecological Monitoring</div><div class="ship-body">Not designed for combat or speed. Carries biological monitoring equipment, restoration supply loads, and research teams. The Remnant Council maintains a fleet of them in constant planetary orbit and surface deployment. Their data feeds directly into the Council's restoration planning systems.</div></div>
+  </div>
+</div>
+
+<!-- ============================================================ XIE -->
+<div class="planet-entry" id="xie">
+  <div class="planet-masthead">
+    <div class="planet-glyph">🪐</div>
+    <div class="planet-title-block">
+      <div class="planet-name">Xie</div>
+      <div class="planet-tagline">Two factions. One planet. Something underneath both of them.</div>
+      <div class="planet-meta">
+        <span class="meta-tag mt-gov">Bipolar — Skarren Dominion / Dust Coalition</span>
+        <span class="meta-tag mt-env">Carbon planet / graphite plains / hydrocarbon rivers</span>
+        <span class="meta-tag mt-sys">Xien System — Carbon-rich binary</span>
+        <span class="meta-tag mt-pol">Bipolar</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab-btn active" onclick="showTab(this,'xie','system')">System</button>
+    <button class="tab-btn" onclick="showTab(this,'xie','culture')">Culture</button>
+    <button class="tab-btn" onclick="showTab(this,'xie','leadership')">Leadership</button>
+    <button class="tab-btn" onclick="showTab(this,'xie','characters')">Characters</button>
+    <button class="tab-btn" onclick="showTab(this,'xie','families')">Families</button>
+    <button class="tab-btn" onclick="showTab(this,'xie','ships')">Ships & Travel</button>
+    <button class="tab-btn" onclick="showTab(this,'xie','races')">Races</button>
+  </div>
+
+  <div id="xie-system" class="section-content active">
+    <div class="system-note"><div class="system-note-label">Solar System — Xien System</div><p>Xie orbits a binary star system — a paired F and K type — whose combined output produces the filtered, dim light characteristic of Xie's surface. The carbon-rich composition of the planet is partially attributed to the binary system's effect on early planetary formation. Nullen, Xie's iron-core moon, produces magnetic interference across a wide area and has made precision navigation in the system complicated enough to require Xie-specific drive calibration. Both factions maintain this is why their Nullen installations are purely scientific. Neither has been believed by the other for years.</p></div>
+    <p>Xie is a carbon planet. The surface is graphite plains, crystalline rock formations, and slow hydrocarbon rivers that reflect nothing. The atmosphere is not breathable without equipment. It is, by most accounts, profoundly ugly. The Skarren Dominion in the north and the Dust Coalition in the south have built their entire civilizations around extracting what's beneath that surface, and neither has ever stopped to appreciate what the surface looks like because the surface is not the point. The point is what's underneath it.</p>
+    <p>The Char Belt — a wide band of subsurface-unstable terrain between the two factions' territories — has functioned as an accidental ceasefire line for decades. Neither side can build permanent infrastructure across it. Both run covert operations through it anyway. The deeper extraction shafts on both sides are now returning pressure signatures that don't match geological models, and formations that look almost structural. The Dominion has classified its findings. The Coalition is trying to buy them.</p>
+    <div class="moon-block"><div class="moon-name">Nullen</div><div class="moon-body">Dense iron core, significant magnetic interference, nominally scientific installations from both factions. In practice, both sides use Nullen for operations the magnetic interference makes difficult to monitor from outside the system. The interference also makes communication unreliable, which means Nullen operations run with more autonomy than either faction's leadership is entirely comfortable with.</div></div>
+  </div>
+
+  <div id="xie-culture" class="section-content">
+    <div class="subsection"><div class="subsection-label">Skarren Dominion Culture</div><p>The Dominion's culture is built around extraction as identity. Multi-generation extraction families are the social elite, and the depth of a family's operational history is the primary measure of status. The Dominion is blunt, hierarchical, and has the patience of people who have been winning slowly for a long time. They are not particularly interested in being liked by the Coalition or by outsiders. Being feared is a reasonable substitute and more durable.</p></div>
+    <div class="subsection"><div class="subsection-label">Dust Coalition Culture</div><p>Coalition culture is more mobile and adaptable — a product of the Coalition's looser organizational structure, where member consortiums compete viciously when not under threat and pool resources when they are. The Coalition's people are faster to adapt, faster to move, and faster to abandon a position that isn't working. This is sometimes called pragmatism. The Dominion calls it unreliability. Both characterizations are accurate.</p></div>
+    <div class="subsection"><div class="subsection-label">The Anomaly</div><p>The pressure signature anomalies from the deep extraction shafts are not publicly known by either population. Leadership on both sides is aware. The silence from both sets of leadership on a topic that would normally generate significant discussion has been noticed by people close enough to notice that kind of absence. Nobody has published anything. The silence itself has become a signal.</p></div>
+  </div>
+
+  <div id="xie-leadership" class="section-content">
+    <div class="subsection"><div class="subsection-label">Skarren Dominion</div><p>Governed by the Dominion Council, a body of senior extraction house representatives whose influence is weighted by operational output. Current Chancellor is <strong>Drevan Skarr</strong>, fifth-generation Dominion, whose family's name predates the organization's formalization and who has held the Chancellorship for sixteen years by making himself structurally necessary to the five largest extraction operations simultaneously.</p></div>
+    <div class="subsection"><div class="subsection-label">Dust Coalition</div><p>The Coalition operates through a rotating Chair held by the current largest-output consortium. The position changes hands roughly every two years. The current Coalition Chair is <strong>Maret Vend</strong> of the Vend Deep-Mining Consortium, who has held it for three years — an unusually stable tenure attributed to the diamond-layer deposits her consortium controls in the southern ridgeline and to a talent for making coalition partners feel that her success is their success. The talent is genuine. The implication is not always accurate.</p></div>
+  </div>
+
+  <div id="xie-characters" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">Drevan Skarr</div><div class="card-role">Chancellor — Skarren Dominion</div><div class="card-body">Sixteen years in the Chancellorship. Structurally embedded in five major extraction operations. Classified the deep shaft anomaly findings eighteen months ago and has not discussed them since. His demeanor in meetings since that classification, according to people who know him well, has changed in a way they find difficult to describe.</div></div>
+      <div class="card"><div class="card-name">Maret Vend</div><div class="card-role">Coalition Chair — Vend Deep-Mining Consortium</div><div class="card-body">Three-year tenure held together by diamond-layer leverage and genuine political skill. Is trying to buy a copy of the Dominion's classified shaft findings and has not succeeded yet. Is aware that the Dominion knows she's trying and finds the awareness useful as a negotiation signal.</div></div>
+      <div class="card"><div class="card-name">The Char Belt Runner</div><div class="card-role">Independent — Covert Transit Operator</div><div class="card-body">No public name. Runs personnel and information through the Char Belt for both factions simultaneously, which both factions know and neither has stopped because eliminating the service would require cooperation they don't currently have. Charges proportionally to the sensitivity of the cargo and the distance from the question "which side are you working for today."</div></div>
+    </div>
+  </div>
+
+  <div id="xie-families" class="section-content">
+    <div class="card-grid">
+      <div class="card"><div class="card-name">House Skarr</div><div class="card-role">Extraction Dynasty — Skarren Dominion</div><div class="card-body">The family the Dominion is named for. Five generations of extraction operators and one generation of politicians, which is what happened when the extraction operations got large enough that politics became necessary for protecting them. Drevan Skarr is the first in the line to hold the Chancellorship, which the family treats as the logical next step and which the Dominion's older council families treat as the Skarr family finally claiming what they've been building toward for a generation.</div></div>
+      <div class="card"><div class="card-name">The Vend Consortium</div><div class="card-role">Corporate Dynasty — Dust Coalition</div><div class="card-body">Two generations of deep-mining operators. The diamond-layer discovery forty years ago was made by Maret Vend's grandmother, and the family has been leveraging it ever since. The Consortium's internal structure is deliberately opaque — even Coalition partners don't have a clear picture of what the Vends control directly versus what they control through proxies.</div></div>
+      <div class="card"><div class="card-name">The Nullen Operators</div><div class="card-role">Joint-Faction Technical Staff</div><div class="card-body">Not a family. The technical staff maintaining both factions' Nullen installations have, over years of working in proximity in a magnetically isolated environment, developed their own informal community that is neither Dominion nor Coalition. Both factions are aware of this social development and neither knows what to do about it.</div></div>
+    </div>
+  </div>
+
+  <div id="xie-ships" class="section-content">
+    <div class="ship-entry"><div class="ship-name">Dominion Deep-Bore Carrier</div><div class="ship-class">Heavy Extraction Freight</div><div class="ship-body">Built for carrying bulk carbon materials from deep-bore extraction sites to orbital processing facilities. The largest vessels in the Xie system. The Dominion maintains them in excellent condition because losing a carrier represents a significant extraction output disruption, which is the Dominion's primary measure of consequence.</div></div>
+    <div class="ship-entry"><div class="ship-name">Coalition Fast-Lifter</div><div class="ship-class">Rapid Extraction Transport</div><div class="ship-body">Smaller and faster than the Dominion's heavy carriers. Designed for the Coalition's extraction model, which prioritizes speed-to-market over volume. Built to Nullen-compatible specifications — the magnetic interference calibration is standard on all Coalition vessels, which is a practical necessity and also means Coalition ships can operate in the Nullen environment more reliably than Dominion vessels.</div></div>
+  </div>
+
+  <div id="xie-races" class="section-content">
+    <div class="subsection">
+      <div class="subsection-label">Skarren</div>
+      <p>The Skarren are the dominant species of the Skarren Dominion on Xie, and they built their civilization so completely around extraction and hierarchy that the two concepts have become functionally synonymous in their language — the word for "rank" derives from the word for "shaft depth." Physiologically they are adapted to the carbon-heavy environment: their respiratory systems passively filter hydrocarbon particulate, their skin carries a faint graphite undertone from generations of mineral contact, and their hearing is calibrated for the low-frequency vibrations that travel through rock to signal structural instability. They are methodical, rank-conscious, and take an almost architectural approach to conflict, identifying load-bearing points and applying pressure there, not everywhere at once. Off-world they are frequently underestimated because they don't project aggression in ways other species read easily. This is a mistake that tends to self-correct.</p>
+      <p><strong>Known by:</strong> Dominion Dogs, Potatoes</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- end atlas-body -->
+
+<script>
+function showTab(btn, planet, section) {
+  const entry = document.getElementById(planet);
+  entry.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  entry.querySelectorAll('.section-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  const target = document.getElementById(planet + '-' + section);
+  if (target) target.classList.add('active');
+}
+</script>
+</body>
+</html>
